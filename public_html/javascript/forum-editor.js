@@ -23,12 +23,78 @@
         }
         var renderUrl = editor.getAttribute('data-render-url');
         var savedRange = null;
+        var quoteButton = toolbar ? toolbar.querySelector('[data-forum-command="quote"]') : null;
+        if (quoteButton) {
+            quoteButton.setAttribute('aria-pressed', 'false');
+        }
+
 
         // Use semantic paragraphs for Enter. Shift+Enter remains a line break.
         // This also makes the editor's live view match the stored/rendered post.
         try {
             document.execCommand('defaultParagraphSeparator', false, 'p');
         } catch (ignore) {}
+
+        function quoteAtRange(range) {
+            var node = range && range.startContainer;
+            var quote = null;
+            while (node && node !== editor) {
+                if (node.nodeType === 1 && node.tagName.toLowerCase() === 'blockquote') {
+                    quote = node;
+                }
+                node = node.parentNode;
+            }
+            return node === editor ? quote : null;
+        }
+
+        function updateQuoteButton(range) {
+            if (quoteButton) {
+                quoteButton.setAttribute('aria-pressed', quoteAtRange(range) ? 'true' : 'false');
+            }
+        }
+
+        // Keep the existing quote intact and put a normal paragraph after it.
+        function exitQuote(quote) {
+            var paragraph = document.createElement('p');
+            paragraph.appendChild(document.createElement('br'));
+            quote.parentNode.insertBefore(paragraph, quote.nextSibling);
+            editor.focus();
+            var selection = window.getSelection();
+            var range = document.createRange();
+            range.setStart(paragraph, 0);
+            range.collapse(true);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            savedRange = range.cloneRange();
+            markDirty();
+        }
+
+        function isEmptyFinalQuoteLine(quote, range) {
+            if (!range || !range.collapsed) {
+                return false;
+            }
+            var node = range.startContainer;
+            while (node && node !== quote && !(node.nodeType === 1 && /^(P|DIV)$/.test(node.tagName))) {
+                node = node.parentNode;
+            }
+            if (!node || node === quote) {
+                return !quote.textContent.trim() && !quote.querySelector('img,video,audio,iframe,[data-forum-autotag]');
+            }
+            if (node.textContent.trim() || node.querySelector('img,video,audio,iframe,[data-forum-autotag]')) {
+                return false;
+            }
+            // Only exit on the last line, never in a blank line mid-quote.
+            var tail = document.createRange();
+            tail.setStartAfter(node);
+            tail.setEnd(quote, quote.childNodes.length);
+            var contents = tail.cloneContents();
+            if (contents.textContent.trim() || contents.querySelector('img,video,audio,iframe,[data-forum-autotag]')) {
+                return false;
+            }
+            // Remove the empty line created by the first Enter.
+            node.parentNode.removeChild(node);
+            return true;
+        }
 
         function rememberSelection() {
             var selection = window.getSelection ? window.getSelection() : null;
@@ -39,6 +105,7 @@
             var range = selection.getRangeAt(0);
             if (editor.contains(range.commonAncestorContainer)) {
                 savedRange = range.cloneRange();
+                updateQuoteButton(range);
             }
         }
 
@@ -101,6 +168,11 @@
                 }
                 document.execCommand('createLink', false, url);
             } else if (command === 'quote') {
+                var quote = quoteAtRange(savedRange);
+                if (quote) {
+                    exitQuote(quote);
+                    return;
+                }
                 document.execCommand('formatBlock', false, 'blockquote');
             } else if (command === 'code') {
                 document.execCommand('formatBlock', false, 'pre');
@@ -190,6 +262,13 @@
                 selection.addRange(range);
                 savedRange = range.cloneRange();
                 markDirty();
+                return;
+            }
+
+            var quote = quoteAtRange(savedRange);
+            if (quote && isEmptyFinalQuoteLine(quote, savedRange)) {
+                event.preventDefault();
+                exitQuote(quote);
                 return;
             }
 
