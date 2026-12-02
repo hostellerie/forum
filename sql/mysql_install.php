@@ -35,6 +35,7 @@ $_SQL[] = "CREATE TABLE {$_TABLES['forum_categories']} (
   cat_order smallint(4) NOT NULL default '0',
   cat_name varchar(255) NOT NULL default '',
   cat_dscp text NOT NULL,
+  post_login_required tinyint NOT NULL default '-1',
   id int(2) NOT NULL auto_increment,
   PRIMARY KEY  (id)
 ) ENGINE=MyISAM;";
@@ -50,6 +51,7 @@ $_SQL[] = "CREATE TABLE {$_TABLES['forum_forums']} (
   is_hidden tinyint(1) NOT NULL default '0', 
   is_readonly tinyint(1) NOT NULL default '0',
   no_newposts tinyint(1) NOT NULL default '0',
+  post_login_required tinyint NOT NULL default '-1',
   topic_count mediumint(8) NOT NULL default '0',
   post_count mediumint(8) NOT NULL default '0',
   last_post_rec mediumint(8) NOT NULL default '0',
@@ -81,6 +83,7 @@ $_SQL[] = "CREATE TABLE {$_TABLES['forum_topic']} (
   moved tinyint(1) NOT NULL default '0',
   locked tinyint(1) NOT NULL default '0',
   solved tinyint(1) NOT NULL default '0',
+  post_login_required tinyint NOT NULL default '-1',
   PRIMARY KEY  (id),
   KEY `forum_idx` (`forum`),
   KEY `idxtopicuid` (`uid`),

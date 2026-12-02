@@ -1162,7 +1162,7 @@ if ($forum > 0) {
     $topiclisting->set_var ('LANG_MSG05',$LANG_GF01['LASTPOST']);
     $topiclisting->set_var ('LANG_newforumposts', $LANG_GF02['msg113']);
 
-    if ($categoryRecord['is_readonly'] == 0 OR forum_modPermission($forum,$_USER['uid'],'mod_edit')) {
+    if (($categoryRecord['is_readonly'] == 0 OR forum_modPermission($forum,$_USER['uid'],'mod_edit')) && (!COM_isAnonUser() || !forum_postLoginRequired($forum))) {
         $topiclisting->set_var ('LANG_newtopic', $LANG_GF01['NEWTOPIC']);
         $topiclisting->set_var('newtopiclinktext', $LANG_GF09['newtopic']);
         $topiclisting->set_var('newtopiclinkimg', gf_getImage('post_newtopic'));

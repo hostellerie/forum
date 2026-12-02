@@ -272,8 +272,21 @@ if (isset($_POST['forum_solved_action']) && isset($_SERVER['REQUEST_METHOD']) &&
     COM_output($display);
     exit;
 }
+$canSetPostingPolicy = !$onlytopic && isset($viewtopic['post_login_required']) && $solvedUid > 1
+    && forum_modPermission($forum, $solvedUid, 'mod_edit');
+if (isset($_POST['forum_post_policy_action']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($canSetPostingPolicy && SEC_checkToken() && isset($_POST['posting_policy']) &&
+        forum_postPolicySet('topic', $showtopic, $_POST['posting_policy'], $forum)) {
+        COM_redirect($_CONF['site_url'] . '/forum/viewtopic.php?showtopic=' . (int) $showtopic);
+    }
+    $display .= COM_showMessageText(forum_postPolicyLabel('post_policy_error'), $LANG_GF01['ERROR']);
+    $display = gf_createHTMLDocument($display);
+    COM_output($display);
+    exit;
+}
+$canStartTopic = !COM_isAnonUser() || !forum_postLoginRequired($forum);
 $autoClosed = forum_topicAutoClosed($viewtopic);
-$canReply = !$viewtopic['locked'] && (!$autoClosed || forum_modPermission($viewtopic['forum'], isset($_USER['uid']) ? $_USER['uid'] : 1, 'mod_edit'));
+$canReply = (!COM_isAnonUser() || !forum_postLoginRequired($forum, $showtopic)) && !$viewtopic['locked'] && (!$autoClosed || forum_modPermission($viewtopic['forum'], isset($_USER['uid']) ? $_USER['uid'] : 1, 'mod_edit'));
 $numpages = ceil(($viewtopic['replies'] + 1) / $show);
 
 if ($CONF_FORUM['sort_order_asc']) {
@@ -341,7 +354,7 @@ if (!$onlytopic) {
 		$topicnavbar->set_var ('newtopiclinkimg', $newtopiclinkimg);
 		$topicnavbar->set_var ('newtopiclinktext', $newtopiclinktext);
 		$topicnavbar->set_var ('LANG_newtopic', $LANG_GF01['NEWTOPIC']);
-		$topicnavbar->parse ('newtopic_link', 'newtopic_link');		
+		if ($canStartTopic) { $topicnavbar->parse ('newtopic_link', 'newtopic_link'); } else { $topicnavbar->set_var('newtopic_link', ''); }
         
 		if ($canReply) {
 			//$replytopiclink = "{$_CONF['site_url']}/forum/createtopic.php?method=postreply&amp;forum=$forum&amp;id=$replytopic_id";
@@ -461,6 +474,14 @@ if (!$onlytopic) {
     
     $topicnavbar->parse ('output', 'topicnavbar');
     $display .= $topicnavbar->finish($topicnavbar->get_var('output'));
+    if ($canSetPostingPolicy) {
+        $display .= '<form class="forum-post-policy" method="post" action="' . htmlspecialchars($_CONF['site_url'], ENT_QUOTES, $CONF_FORUM['charset'])
+            . '/forum/viewtopic.php?showtopic=' . (int) $showtopic . '">'
+            . '<input type="hidden" name="' . CSRF_TOKEN . '" value="' . htmlspecialchars(SEC_createToken(), ENT_QUOTES, $CONF_FORUM['charset']) . '"' . XHTML . '>'
+            . forum_postPolicyControl($viewtopic)
+            . '<button type="submit" class="uk-button" name="forum_post_policy_action" value="1">'
+            . htmlspecialchars($LANG_GF01['SAVE'], ENT_QUOTES, $CONF_FORUM['charset']) . '</button></form>';
+    }
     if (forum_solvedAvailable($viewtopic)) {
         $display .= '<div class="forum-solved-toolbar">';
         if (!empty($viewtopic['solved'])) {
@@ -576,7 +597,7 @@ if (!$onlytopic) {
         $topic_footer->set_var ('newtopiclinkimg', gf_getImage('post_newtopic'));
         $topic_footer->set_var ('newtopiclinktext', $newtopiclinktext);
         $topic_footer->set_var ('LANG_newtopic', $LANG_GF01['NEWTOPIC']);
-        $topic_footer->parse ('newtopic_link', 'newtopic_link');
+        if ($canStartTopic) { $topic_footer->parse ('newtopic_link', 'newtopic_link'); } else { $topic_footer->set_var('newtopic_link', ''); }
 
         if ($canReply) {
             $replytopiclink = "{$_CONF['site_url']}/forum/createtopic.php?method=postreply&amp;id=$replytopic_id";
@@ -604,7 +625,7 @@ $intervalTime = $mytimer->stopTimer();
 //COM_errorLog("End Topic Display Time: $intervalTime");
 
 if (!$onlytopic) {
-    $display .= BaseFooter();
+    $display .= BaseFooter(true, $showtopic);
 	
 	$page_url = '';
 	if ($page > 1) {

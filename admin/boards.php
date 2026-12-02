@@ -77,6 +77,9 @@ if ($submit != $LANG_GF01['CANCEL']) {
 	if ($msg==9) {
 		$display .= COM_showMessageText($LANG_GF93['forummerged']);
 	}
+	if ($msg==11) {
+        $display .= COM_showMessageText(forum_postPolicyLabel('post_policy_error'), $LANG_GF01['ERROR']);
+    }
 	if ($msg==10) {
 		$display .= COM_showMessageText($LANG_GF93['forumnotmerged']);
 	}
@@ -111,7 +114,10 @@ if ($type === 'category') {
             DB_query("INSERT INTO {$_TABLES['forum_categories']} (cat_order,cat_name,cat_dscp) VALUES ('$catorder','$name','$dscp')");
 
             // Find the id of the last inserted Category
-            list ($lastid) = DB_fetchArray(DB_query("SELECT max(id) FROM {$_TABLES['forum_categories']} "));
+            $lastid = DB_insertID();
+            if (isset($_POST['posting_policy']) && !forum_postPolicySet('category', $lastid, $_POST['posting_policy'])) {
+                COM_redirect($_CONF['site_admin_url'] . '/plugins/forum/boards.php?msg=11');
+            }
 
             // Must have Edit access to all topics selected
             if (TOPIC_hasMultiTopicAccess('topic') > 2) {
@@ -142,6 +148,7 @@ if ($type === 'category') {
                 $boards_addcategory->set_var('gl_topics', '');
             }
 
+            $boards_addcategory->set_var('posting_policy', forum_postPolicyControl(array()));
             $boards_addcategory->set_var ('phpself', $_CONF['site_admin_url'] .'/plugins/forum/boards.php');
             $boards_addcategory->set_var ('title', $LANG_GF93['addcat']);
             $boards_addcategory->set_var ('mode', 'add');
@@ -194,6 +201,9 @@ if ($type === 'category') {
         $dscp = gf_preparefordb($_POST['dscp'],'text');
         DB_query("UPDATE {$_TABLES['forum_categories']} SET cat_order='$catorder',cat_name='$name',cat_dscp='$dscp' WHERE id='$id'");
 
+        if (isset($_POST['posting_policy']) && !forum_postPolicySet('category', $id, $_POST['posting_policy'])) {
+            COM_redirect($_CONF['site_admin_url'] . '/plugins/forum/boards.php?msg=11');
+        }
         // Must have Edit access to all topics selected
         if (TOPIC_hasMultiTopicAccess('topic') > 2) {
             TOPIC_saveTopicSelectionControl(FORUM_PLUGIN_NAME, $id, TOPIC_TYPE_FORUM_CATEGORY);
@@ -225,6 +235,7 @@ if ($type === 'category') {
             $boards_edtcategory->set_var('gl_topics', '');
         }
 
+        $boards_edtcategory->set_var('posting_policy', forum_postPolicyControl($E));
         $boards_edtcategory->set_var ('phpself', $_CONF['site_admin_url'] .'/plugins/forum/boards.php');
         $boards_edtcategory->set_var ('title', sprintf($LANG_GF93['editcatnote'], stripslashes($E['cat_name'])));
         $boards_edtcategory->set_var ('catname', $E['cat_name']);
@@ -294,7 +305,11 @@ if ($type == "forum") {
             $order       = isset($_POST['order'])       ? COM_applyFilter($_POST['order'],true)       : 0;
             $privgroup   = isset($_POST['privgroup'])   ? COM_applyFilter($_POST['privgroup'],true)   : 0;
             if ($privgroup == 0) $privgroup = 2;
-            if (forum_addForum($name,$category,$dscp,$order,$privgroup,$is_readonly,$is_hidden,$no_newposts) > 0 ) {
+            $newForumId = forum_addForum($name,$category,$dscp,$order,$privgroup,$is_readonly,$is_hidden,$no_newposts);
+            if ($newForumId > 0) {
+                if (isset($_POST['posting_policy']) && !forum_postPolicySet('forum', $newForumId, $_POST['posting_policy'])) {
+                    COM_redirect($_CONF['site_admin_url'] . '/plugins/forum/boards.php?msg=11');
+                }
                 COM_redirect($_CONF['site_admin_url'] .'/plugins/forum/boards.php?msg=4');
             } else {
                 COM_redirect($_CONF['site_admin_url'] .'/plugins/forum/boards.php?msg=5');
@@ -339,6 +354,7 @@ if ($type == "forum") {
             } else {
                 $boards_addforum->set_var('message', '');
             }
+            $boards_addforum->set_var('posting_policy', forum_postPolicyControl(array()));
             $boards_addforum->set_var ('phpself', $_CONF['site_admin_url'] .'/plugins/forum/boards.php');
             $boards_addforum->set_var ('title', $LANG_GF93['addforum']);
             $boards_addforum->set_var ('mode', 'add');
@@ -474,6 +490,9 @@ if ($type == "forum") {
         DB_query("UPDATE {$_TABLES['forum_forums']} SET forum_cat=$category,forum_name='$name', forum_order=$order,forum_dscp='$dscp', grp_id=$privgroup,
                 is_hidden='$is_hidden', is_readonly='$is_readonly', no_newposts='$no_newposts' WHERE forum_id='$id'");
 
+        if (isset($_POST['posting_policy']) && !forum_postPolicySet('forum', $id, $_POST['posting_policy'])) {
+            COM_redirect($_CONF['site_admin_url'] . '/plugins/forum/boards.php?msg=11');
+        }
         // Must have Edit access to all topics selected
         if (TOPIC_hasMultiTopicAccess('topic') > 2 OR !TOPIC_checkTopicSelectionControl()) {
             TOPIC_saveTopicSelectionControl(FORUM_PLUGIN_NAME, $id, TOPIC_TYPE_FORUM_FORUM);
@@ -524,6 +543,7 @@ if ($type == "forum") {
         } else {
             $boards_edtforum->set_var('message', '');
         }
+        $boards_edtforum->set_var('posting_policy', forum_postPolicyControl(forum_postPolicyRow('forum', $id)));
         $boards_edtforum->set_var ('phpself', $_CONF['site_admin_url'] .'/plugins/forum/boards.php');
         $boards_edtforum->set_var ('title', sprintf($LANG_GF93['editforumnote'], $forum_name));
         $boards_edtforum->set_var ('id', $id);
@@ -712,8 +732,7 @@ function forum_addForum($name,$category,$dscp="",$order="",$grp_id=2,$is_readonl
     DB_query("INSERT INTO {$_TABLES['forum_forums']} (forum_order,forum_name,forum_dscp,forum_cat,grp_id,is_readonly,is_hidden,no_newposts)
         VALUES ('$order','$name','$dscp','$category','$grp_id','$is_readonly','$is_hidden','$no_newposts')");
 
-    $query = DB_query("SELECT MAX(forum_id) FROM {$_TABLES['forum_forums']} ");
-    list ($forumid) = DB_fetchArray($query);
+    $forumid = DB_insertID();
     $modquery = DB_query("SELECT * FROM {$_TABLES['forum_moderators']} WHERE mod_uid='{$_USER['uid']}' AND mod_forum='$forumid'");
     if (DB_numrows($modquery) < 1){
         DB_query("INSERT INTO {$_TABLES['forum_moderators']} (mod_uid,mod_username,mod_forum,mod_delete,mod_ban,mod_edit,mod_move,mod_stick) VALUES ('{$_USER['uid']}','{$_USER['username']}', '$forumid','1','1','1','1','1')");

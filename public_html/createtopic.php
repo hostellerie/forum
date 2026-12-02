@@ -97,7 +97,11 @@ if ($method == 'newtopic') {
 	} else {
 		// New reply so id is parent
 		// Keep $id equal to parent id as that is how the code works below
-		$pid = $id;
+		if ((int) $pid !== 0) {
+            COM_handle404("{$_CONF['site_url']}/forum/index.php");
+            exit;
+        }
+        $pid = $id;
 		$isParent = false;
 	}
 } else {
@@ -105,7 +109,7 @@ if ($method == 'newtopic') {
 }
 
 // Check if user is anonymous and can post
-if ($CONF_FORUM['registered_to_post'] && COM_isAnonUser()) {
+if (COM_isAnonUser() && forum_postLoginRequired($forum, $pid)) {
 	$secureCheck = true;
 } else {
 	$secureCheck = false;

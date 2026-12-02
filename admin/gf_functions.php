@@ -269,6 +269,10 @@ function gf_updateSystem() {
     // number. Opening Forum administration completes the missing migration.
     if (version_compare(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'forum'"), '2.9.6', '>=')) {
         require_once $_CONF['path'] . 'plugins/forum/include/forum_solved.php';
+        require_once $_CONF['path'] . 'plugins/forum/include/forum_post_permissions.php';
+        if (!forum_postPolicyInstallSchema()) {
+            COM_errorLog('Forum: unable to initialize posting policy schema');
+        }
         if (!forum_solvedInstallSchema()) {
             COM_errorLog('Forum: unable to initialize solved-topic schema');
             return;

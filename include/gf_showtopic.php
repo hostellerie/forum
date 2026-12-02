@@ -369,7 +369,7 @@ function showtopic($showtopic, $mode='', $postcount=1, $onetwo=1, $page=1, $quer
     }
 
     if ($mode != 'preview') {
-        if ($is_lockedtopic == 0 && (empty($showtopic['auto_closed']) || forum_modPermission($showtopic['forum'], isset($_USER['uid']) ? $_USER['uid'] : 1, 'mod_edit'))) {
+        if ($is_lockedtopic == 0 && (!COM_isAnonUser() || !forum_postLoginRequired($showtopic['forum'], $replytopicid)) && (empty($showtopic['auto_closed']) || forum_modPermission($showtopic['forum'], isset($_USER['uid']) ? $_USER['uid'] : 1, 'mod_edit'))) {
             if ($is_readonly == 0 OR forum_modPermission($showtopic['forum'],$_USER['uid'],'mod_edit')) {
                 //$quotelink = "{$_CONF['site_url']}/forum/createtopic.php?method=postreply&amp;forum={$showtopic['forum']}&amp;id=$replytopicid&amp;quoteid={$showtopic['id']}";
 				$quotelink = "{$_CONF['site_url']}/forum/createtopic.php?method=postreply&amp;id=$replytopicid&amp;quoteid={$showtopic['id']}";

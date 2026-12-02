@@ -52,6 +52,7 @@
                             <input type="hidden" name="id" value="{id}"{xhtml}>
                             <input type="hidden" name="mode" value="{mode}"{xhtml}>
                             <input type="hidden" name="{gltoken_name}" value="{gltoken}"{xhtml}>
+                            {posting_policy}
                             <input type="submit" name="submit" value="{LANG_SAVE}"{xhtml}>&nbsp;
                             <input type="button" value="{LANG_CANCEL}" onclick="javascript:history.go(-1)"{xhtml}>
                         </td>

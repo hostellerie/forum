@@ -42,6 +42,7 @@ jobs:
           php tests/regression-whats-new.php
           php tests/regression-topic-likes.php
           php tests/regression-solved.php
+          php tests/regression-post-permissions.php
   responsive-layout:
     runs-on: ubuntu-latest
     steps:

@@ -37,6 +37,8 @@ if (strpos(strtolower($_SERVER['PHP_SELF']), 'gf_format.php') !== false) {
     die ('This file can not be used on its own.');
 }
 
+require_once __DIR__ . '/forum_post_permissions.php';
+
 if (!class_exists('StringParser') ) {
     require_once $CONF_FORUM['path_include'] . 'bbcode/stringparser_bbcode.class.php';
 }
@@ -843,7 +845,7 @@ function alertMessage($message, $title = '', $prompt = '') {
 }
 
 
-function BaseFooter($showbottom=true) {
+function BaseFooter($showbottom=true, $topic=0) {
     global $_USER,$_CONF,$LANG_GF02,$forum,$CONF_FORUM;
 
     $retval = '';
@@ -864,7 +866,7 @@ function BaseFooter($showbottom=true) {
             $footer->set_var ('forum_time', f_forumtime() );
             if ($showbottom == "true") {
                 $footer->set_var ('forum_legend', f_legend() );
-                $footer->set_var ('forum_rules', f_forumrules() );
+                $footer->set_var ('forum_rules', f_forumrules($forum, $topic) );
             }
         }
         $footer->set_var ('search_forum', f_forumsearch() );
@@ -1053,7 +1055,7 @@ function f_whosonline(){
     return $forum_users->finish($forum_users->get_var('output'));
 }
 
-function f_forumrules() {
+function f_forumrules($forum=0, $topic=0) {
     global $_CONF,$_USER,$LANG_GF01,$LANG_GF02,$CONF_FORUM;
     
     $forum_rules = COM_newTemplate(CTL_plugin_templatePath('forum'));
@@ -1067,7 +1069,7 @@ function f_forumrules() {
     }     
 
 	// By this point permission of user is checked for viewing already
-    if ( $CONF_FORUM['registered_to_post'] AND ($_USER['uid'] < 2 OR empty($_USER['uid'])) ) {
+    if ( COM_isAnonUser() && forum_postLoginRequired($forum, $topic) ) {
         $postperm_msg = $LANG_GF01['POST_PERM_MSG2'];
         $post_perm_image = "status_no";
     } else {
