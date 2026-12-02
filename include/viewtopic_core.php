@@ -252,12 +252,14 @@ $show = $CONF_FORUM['show_posts_perpage'];
 // Note: We don't care about Geeklog topic security for forum topics
 forum_getGeeklogTopic(TOPIC_TYPE_FORUM_TOPIC, $showtopic);
 
-$sql  = "SELECT a.forum,a.pid,a.locked,a.subject,a.replies,b.forum_cat,b.forum_name,b.is_readonly,c.cat_name ";
+$sql  = "SELECT a.forum,a.pid,a.locked,a.date,a.lastupdated,a.subject,a.replies,b.forum_cat,b.forum_name,b.is_readonly,c.cat_name ";
 $sql .= "FROM {$_TABLES['forum_topic']} a ";
 $sql .= "LEFT JOIN {$_TABLES['forum_forums']} b ON b.forum_id=a.forum ";
 $sql .= "LEFT JOIN {$_TABLES['forum_categories']} c ON c.id=b.forum_cat ";
 $sql .= "WHERE a.id=$showtopic";
 $viewtopic = DB_fetchArray(DB_query($sql),false);
+$autoClosed = forum_topicAutoClosed($viewtopic);
+$canReply = !$viewtopic['locked'] && (!$autoClosed || forum_modPermission($viewtopic['forum'], isset($_USER['uid']) ? $_USER['uid'] : 1, 'mod_edit'));
 $numpages = ceil(($viewtopic['replies'] + 1) / $show);
 
 if ($CONF_FORUM['sort_order_asc']) {
@@ -327,7 +329,7 @@ if (!$onlytopic) {
 		$topicnavbar->set_var ('LANG_newtopic', $LANG_GF01['NEWTOPIC']);
 		$topicnavbar->parse ('newtopic_link', 'newtopic_link');		
         
-		if ($viewtopic['locked'] != 1) {
+		if ($canReply) {
 			//$replytopiclink = "{$_CONF['site_url']}/forum/createtopic.php?method=postreply&amp;forum=$forum&amp;id=$replytopic_id";
             $replytopiclink = "{$_CONF['site_url']}/forum/createtopic.php?method=postreply&amp;id=$replytopic_id";
             $topicnavbar->set_var ('replytopiclink', $replytopiclink);
@@ -481,6 +483,10 @@ $sql  = "(SELECT * FROM {$_TABLES['forum_topic']} WHERE id='$showtopic') "
       . "ORDER BY id $order LIMIT $offset, $show";
 $result  = DB_query($sql);
 
+if ($autoClosed && !$viewtopic['locked'] && !$onlytopic) {
+    $display .= COM_showMessageText(forum_autoCloseMessage(), $LANG_GF01['FORUM']);
+}
+
 // Display each post in this topic
 $onetwo = 1;
 $postcount = 1; // Post count of page
@@ -490,6 +496,7 @@ while ($topicRec = DB_fetchArray($result)) {
     if ($CONF_FORUM['show_anonymous_posts'] == 0 AND $topicRec['uid'] == 1) {
 		$display .= COM_showMessageText($LANG_GF02['msg300'], $LANG_GF01['FORUM']);
     } else {
+        $topicRec['auto_closed'] = $autoClosed;
         $display .= showtopic($topicRec,$showTopicMode,$postcount,$onetwo,$page, $query);
         $onetwo = ($onetwo == 1) ? 2 : 1;
     }
@@ -540,7 +547,7 @@ if (!$onlytopic) {
         $topic_footer->set_var ('LANG_newtopic', $LANG_GF01['NEWTOPIC']);
         $topic_footer->parse ('newtopic_link', 'newtopic_link');
 
-        if ($viewtopic['locked'] != 1) {
+        if ($canReply) {
             $replytopiclink = "{$_CONF['site_url']}/forum/createtopic.php?method=postreply&amp;id=$replytopic_id";
             $topic_footer->set_var ('replytopiclink', $replytopiclink);
             $topic_footer->set_var ('replytopiclinkimg', gf_getImage('post_reply'));

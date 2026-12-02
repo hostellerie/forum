@@ -1264,27 +1264,28 @@ if ($forum > 0) {
         }
 
 		
+        $autoClosed = forum_topicAutoClosed($record);
         if (!COM_isAnonUser()) {
             // Determine if there are new topics since last visit for this user.
             // A newer topic timestamp means unread; notification status is independent.
             if (DB_getItem($_TABLES['forum_log'], 'COUNT(*)', "uid='{$_USER['uid']}' AND topic='{$record['id']}' AND time != 0 AND ABS(time) >= " . (int) $record['lastupdated']) == 0) {
-                if ($record['sticky'] == 1) {
+                if ($record['sticky'] == 1 && !$autoClosed) {
                     $folderimg = "stickynew_icon";
-                } elseif ($record['locked'] == 1 || $categoryRecord['is_readonly']) {
+                } elseif ($record['locked'] == 1 || $categoryRecord['is_readonly'] || $autoClosed) {
                     $folderimg = "lockednew_icon";
                 } else {
                     $folderimg = "normalnew_icon";
                 }
-            } elseif ($record['sticky'] == 1) {
+            } elseif ($record['sticky'] == 1 && !$autoClosed) {
                 $folderimg = "sticky_icon";
-            } elseif ($record['locked'] == 1 || $categoryRecord['is_readonly']) {
+            } elseif ($record['locked'] == 1 || $categoryRecord['is_readonly'] || $autoClosed) {
                 $folderimg = "locked_icon";
             } else {
                 $folderimg = "normal_icon";
             }
-        } elseif ($record['sticky'] == 1) {
+        } elseif ($record['sticky'] == 1 && !$autoClosed) {
             $folderimg = "sticky_icon";
-        } elseif ($record['locked'] == 1 || $categoryRecord['is_readonly']) {
+        } elseif ($record['locked'] == 1 || $categoryRecord['is_readonly'] || $autoClosed) {
             $folderimg = "locked_icon";
         } else {
            $folderimg = "normal_icon";

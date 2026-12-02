@@ -143,6 +143,11 @@
   <td>Member posting interval in seconds (Advanced settings). -1 inherits the guest interval; 0 disables the member interval. Members are tracked by account, guests by IP address. Applies to new topics and replies, not edits.</td>
 </tr>
 <tr>
+  <td><a name="desc_auto_close_days">auto_close_days</a></td>
+  <td>0</td>
+  <td>Automatically close inactive discussions after this many days (Advanced settings). Zero disables the policy. The latest discussion activity determines closure; a moderator can reply to reopen an automatically closed discussion. Existing manual locks are independent. No scheduled task or database update is required.</td>
+</tr>
+<tr>
   <td><a name="desc_allowed_editwindow">allowed_editwindow</a></td>
   <td>60</td>
   <td>Allowed time in seconds to allow users to edit their posts. To disable set to 0. To always enable set to -1.</td>

@@ -169,6 +169,29 @@ if ($submit == $LANG_GF01['CANCEL']) {
 	COM_redirect($url);
 }
 
+// Enforce posting restrictions before the insert path (including direct POST requests).
+// A reply must target a root topic, not another reply; this also prevents lock bypass.
+if ($method == 'newtopic' || $method == 'postreply') {
+    $readOnly = DB_getItem($_TABLES['forum_forums'], 'is_readonly', "forum_id = " . (int) $forum);
+    $rootTopic = array();
+    if ($method == 'postreply') {
+        $rootTopic = DB_fetchArray(DB_query("SELECT locked, date, lastupdated FROM {$_TABLES['forum_topic']}"
+            . " WHERE id = " . (int) $id . " AND pid = 0 AND forum = " . (int) $forum), false);
+        if (empty($rootTopic)) {
+            COM_handle404($_CONF['site_url'] . '/forum/index.php');
+            exit;
+        }
+    }
+    $denial = forum_newPostDenial($readOnly, $rootTopic, $editmoderator);
+    if ($denial !== '') {
+        $message = $denial === 'inactive' ? forum_autoCloseMessage() : $LANG_GF02['msg87'];
+        $display .= COM_showMessageText($message, $LANG_GF01['ERROR']);
+        $display = gf_createHTMLDocument($display);
+        COM_output($display);
+        exit;
+    }
+}
+
 // Check new topics and replies both when opening the editor and at submission.
 $isNewPost = ($method == 'newtopic' || $method == 'postreply');
 $newPostSubmit = $isNewPost && ($submit == $LANG_GF01['SUBMIT']);
@@ -617,18 +640,6 @@ if ($submit == $LANG_GF01['PREVIEW']) {
 
 // DISPLAY Topic Editor for all methods
 if ($editorDisplay) {
-	/* Check if this user has moderation rights now to allow a post to a locked topic */
-    if (!$editmoderator && (
-		($method == 'newtopic' && ($newtopic['is_readonly'] == 1 )) || 
-		($method == 'postreply' && ( $edittopic['locked'] == 1 || $edittopic['is_readonly'] == 1 )))) {
-			
-		$display .= COM_showMessageText($LANG_GF02['msg87'], $LANG_GF01['ERROR']); // This topic has been locked by the moderator. No additional posts are permitted
-		$display = gf_createHTMLDocument($display);
-		COM_output($display);
-		
-		exit;
-    }
-
     if ($submit == $LANG_GF01['PREVIEW']) {
         $edittopic['subject'] = COM_stripslashes($subject);
     }

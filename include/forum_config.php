@@ -72,6 +72,9 @@ function forum_config_defaults()
     // -1 inherits the existing posting interval; 0 disables it for members.
     $CONF_FORUM['post_speedlimit_member'] = -1;
 
+    // Automatically close inactive discussions (days); zero disables this policy.
+    $CONF_FORUM['auto_close_days'] = 0;
+
     // How many users to show on one page in the memberlist results
     $CONF_FORUM['show_members_perpage'] = 20;
 
@@ -148,6 +151,7 @@ function forum_config_schema()
         'show_whatsnew' => array('select', 'Show Forum in What’s New', 'Afficher le forum dans les nouveautés'),
         'whatsnew_interval' => array('text', 'What’s New interval (seconds)', 'Période des nouveautés (secondes)'),
         'post_speedlimit_member' => array('text', 'Member posting interval (seconds; -1 = inherit, 0 = disabled)', 'Délai de publication des membres (secondes ; -1 = héritage, 0 = désactivé)'),
+        'auto_close_days' => array('text', 'Automatically close inactive discussions (days; 0 = disabled)', 'Fermer automatiquement les discussions inactives (jours ; 0 = désactivé)'),
         'show_members_perpage' => array('text', 'Members per page', 'Membres par page'),
         'show_memberslist_anonymous' => array('select', 'Allow guests to view member list', 'Autoriser les visiteurs à voir les membres'),
         'show_anonymous_posts' => array('select', 'Show anonymous posts by default', 'Afficher les messages anonymes par défaut'),
@@ -280,4 +284,40 @@ function forum_updatePostSpeedLimit($uid)
     if ($interval > 0) {
         COM_updateSpeedlimit($type, $property);
     }
+}
+
+/** Virtual inactivity closure, independent of the moderator's persistent lock. */
+function forum_topicAutoClosed($topic, $now = null)
+{
+    global $CONF_FORUM;
+    $days = isset($CONF_FORUM['auto_close_days']) ? (int) $CONF_FORUM['auto_close_days'] : 0;
+    if ($days <= 0) {
+        return false;
+    }
+    $activity = max(isset($topic['lastupdated']) ? (int) $topic['lastupdated'] : 0,
+        isset($topic['date']) ? (int) $topic['date'] : 0);
+    if ($activity <= 1) {
+        return false; // Missing/legacy sentinel timestamps must not close a topic.
+    }
+    $now = $now === null ? time() : (int) $now;
+    return ($now - $activity) / 86400 >= $days;
+}
+
+/** Return a denial reason before any new post is persisted. */
+function forum_newPostDenial($readOnly, $topic, $moderator, $now = null)
+{
+    if ($moderator) {
+        return '';
+    }
+    if ($readOnly || (!empty($topic) && !empty($topic['locked']))) {
+        return 'locked';
+    }
+    return !empty($topic) && forum_topicAutoClosed($topic, $now) ? 'inactive' : '';
+}
+
+function forum_autoCloseMessage()
+{
+    global $LANG_GF02;
+    return isset($LANG_GF02['topic_inactive_closed']) ? $LANG_GF02['topic_inactive_closed']
+        : 'This discussion is closed automatically due to inactivity. A moderator can reopen it by replying.';
 }

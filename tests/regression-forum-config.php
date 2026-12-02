@@ -55,3 +55,27 @@ forum_updatePostSpeedLimit(7);
 verify(empty($calls) && forum_postSpeedLimit(1)[0] === 60, 'Disabled members do not change guest limit or write records');
 $controller = file_get_contents(dirname(__DIR__).'/public_html/createtopic.php');
 verify(strpos($controller, 'if ($isNewPost && (empty($submit) || $newPostTokenValid))') !== false && substr_count($controller,'forum_updatePostSpeedLimit($uid)') === 2, 'Both new topic and reply enforce interval at submission and record successful post');
+
+$now = 2000000000;
+$old = array('date'=>$now-90*86400,'lastupdated'=>$now-30*86400,'locked'=>0);
+$CONF_FORUM['auto_close_days'] = 0;
+verify(!forum_topicAutoClosed($old,$now), 'Automatic closure disabled by default');
+$CONF_FORUM['auto_close_days'] = 30;
+verify(forum_topicAutoClosed($old,$now), 'Close exactly at the inactivity threshold');
+verify(!forum_topicAutoClosed($old,$now-1), 'Stay open until the threshold');
+verify(!forum_topicAutoClosed(array('date'=>$now-90*86400,'lastupdated'=>$now-1),$now), 'Recent activity keeps old discussion open');
+verify(!forum_topicAutoClosed(array('date'=>1,'lastupdated'=>0),$now), 'Legacy sentinel not treated as activity');
+verify(forum_topicAutoClosed(array('date'=>$now-31*86400,'lastupdated'=>0),$now), 'Use creation date when lastupdated absent');
+verify(forum_newPostDenial(false,$old,false,$now)==='inactive', 'Reject ordinary reply to inactive topic');
+verify(forum_newPostDenial(false,$old,true,$now)==='', 'Moderator can reopen inactive topic by replying');
+verify(forum_newPostDenial(false,array(),false,$now)==='', 'New topics not affected by inactivity');
+verify(forum_newPostDenial(true,array(),false,$now)==='locked', 'Read-only forum blocks new topics');
+$old['locked']=1;
+verify(forum_newPostDenial(false,$old,false,$now)==='locked', 'Manual lock has priority');
+$CONF_FORUM['auto_close_days']=0;
+verify(forum_newPostDenial(false,$old,false,$now)==='locked', 'Disabling automatic closure preserves manual lock');
+$controller = file_get_contents(dirname(__DIR__).'/public_html/createtopic.php');
+verify(strpos($controller,'forum_newPostDenial(')<strpos($controller,'if ($newPostTokenValid)') &&
+    strpos($controller,'AND pid = 0 AND forum = ')!==false, 'Check restrictions and root scope before insert');
+$view = file_get_contents(dirname(__DIR__).'/include/viewtopic_core.php');
+verify(substr_count($view,'if ($canReply)')===2 && strpos($view,"['auto_closed'] = ")!==false, 'Both reply toolbars and post quote state use inactivity policy');

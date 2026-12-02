@@ -284,6 +284,7 @@ $LANG_GF02['msg84']    = 'Mark all topics read';
 $LANG_GF02['msg85']    = 'Page:';
 $LANG_GF02['msg86']    = '&nbsp;Last %s posts&nbsp;';
 $LANG_GF02['msg87']    = 'Warning: This topic has been locked by the moderator. No additional posts are permitted';
+$LANG_GF02['topic_inactive_closed'] = 'This discussion is closed automatically due to inactivity. A moderator can reopen it by replying.';
 $LANG_GF02['msg88']    = 'Site Users';
 $LANG_GF02['msg88b']   = 'Forum Activity Only';
 $LANG_GF02['msg89']    = 'My Enabled Notifications';

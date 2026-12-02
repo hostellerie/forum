@@ -286,6 +286,7 @@ $LANG_GF02 = array(
     'msg85' => 'Page :',
     'msg86' => '10 dernières contributions par : ',
     'msg87' => '<br' . XHTML . '>Avertissement : Ce sujet a été verrouillé par un modérateur.<br' . XHTML . '>Aucune nouvelle contribution n\'est possible.',
+    'topic_inactive_closed' => 'Cette discussion est fermée automatiquement en raison de son inactivité. Un modérateur peut la rouvrir en y répondant.',
     'msg88' => 'Liste des membres',
     'msg88b' => 'Voir seulement les membres actifs dans le forum',
     'msg89' => 'Les sujets que je surveille',
