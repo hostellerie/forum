@@ -214,3 +214,11 @@ foreach (array('default', 'denim', 'denim_three') as $theme) {
     check(strpos($navbar, 'forum-toolbar') !== false && strpos($search, 'aria-label="{search}"') !== false && strpos($search, '<svg') !== false, $theme . ' accessible icon-only search and flexible toolbar');
     check(strpos($post, 'width="48" height="48"') !== false && strpos($post, '<details class="forum-post-moderation">') !== false, $theme . ' bounded fallback avatar and compact moderation');
 }
+
+// Legacy article migration must work on PHP 8, where magic quotes APIs are gone.
+$migrateSource = file_get_contents($root . '/admin/migrate.php');
+$start = strpos($migrateSource, 'function prepareStringForDB(');
+$end = strpos($migrateSource, "\nfunction migrate_topicsList", $start);
+eval(substr($migrateSource, $start, $end - $start));
+check(prepareStringForDB("O'Reilly", 'html', false, false) === addslashes("O'Reilly"), 'Migration escapes unfiltered HTML on PHP 5.6 and PHP 8');
+check(prepareStringForDB('<test>', 'text', false, false) === '&lt;test&gt;', 'Migration escapes text without magic quotes API');

@@ -194,20 +194,16 @@ function prepareStringForDB($message, $postmode="html", $censor=TRUE, $htmlfilte
     if ($censor) {
         $message = COM_checkWords($message);
     }
+    // Magic quotes were removed in PHP 5.4, below Forum's minimum PHP 5.6.
+    // The source values come from the database, not magic-quoted request data.
     if ($postmode == 'html') {
         if ($htmlfilter) {
-            // Need to call addslahes again as COM_checkHTML stips it out
-            $message = addslashes(COM_checkHTML($message));
-        } elseif (!get_magic_quotes_gpc()) {
-            $message = addslashes($message);
+            $message = COM_checkHTML($message);
         }
     } else {
-        if (get_magic_quotes_gpc()) {
-            $message = @htmlspecialchars($message,ENT_QUOTES,$CONF_FORUM['charset']);
-        } else {
-            $message = addslashes(@htmlspecialchars($message,ENT_QUOTES,$CONF_FORUM['charset']));
-        }
+        $message = htmlspecialchars($message, ENT_QUOTES, $CONF_FORUM['charset']);
     }
+    $message = addslashes($message);
     return $message;
 }
 
