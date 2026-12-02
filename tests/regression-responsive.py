@@ -21,8 +21,8 @@ layout = '''
   </div>
   <section class="forum-listing">
     <div class="forum-section-heading"><h2>Category 1</h2><div class="forum-section-actions"><button>⚙</button></div></div>
-    <table class="forum-responsive-table"><thead><tr><th>Forum</th><th class="forum-stat">Sujets</th><th class="forum-stat">Messages</th><th class="forum-lastpost">Dernier message</th></tr></thead>
-      <tbody><tr><td><div class="glforum-record"><span class="glforum-folderimg">■</span><div class="glforum-category-name">Forum avec un titre raisonnablement long<div class="forum-inline-stats">Sujets : 1 · Messages : 1</div></div></div></td><td class="forum-stat">1</td><td class="forum-stat">1</td><td class="forum-lastpost">Un très long titre de message sans espace : aaaaaaaaaaaaaaaaaaaaaaaaaa</td></tr></tbody>
+    <div class="forum-like-sort-mobile">Total Likes: ↑ ↓</div><table class="forum-responsive-table"><thead><tr><th>Forum</th><th class="forum-stat">Sujets</th><th class="forum-stat">Messages</th><th class="forum-stat">Total des J’aime</th><th class="forum-lastpost">Dernier message</th></tr></thead>
+      <tbody><tr><td><div class="glforum-record"><span class="glforum-folderimg">■</span><div class="glforum-category-name">Forum avec un titre raisonnablement long<div class="forum-inline-stats">Sujets : 1 · Messages : 1 · Total des J’aime : 10</div></div></div></td><td class="forum-stat">1</td><td class="forum-stat">1</td><td class="forum-stat">10</td><td class="forum-lastpost">Un très long titre de message sans espace : aaaaaaaaaaaaaaaaaaaaaaaaaa</td></tr></tbody>
     </table>
   </section>
   <article>
@@ -50,6 +50,7 @@ for (const box of document.querySelectorAll('.test-column')) {
  check(box.querySelector('.forum-post-body img').getBoundingClientRect().width <= body.width, 'media overflow');
  check((getComputedStyle(stat).display === 'none') === (width <= 480), 'stats adapt to container');
  check((getComputedStyle(inline).display !== 'none') === (width <= 480), 'inline stats adapt to container');
+ check((getComputedStyle(box.querySelector('.forum-like-sort-mobile')).display !== 'none') === (width <= 480), 'mobile likes sorting remains accessible');
  check(Math.abs(title.top - actions.top) < 25, 'title and options stay together');
 }
 document.body.dataset.result = errors.length ? errors.join('; ') : 'PASS';

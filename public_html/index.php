@@ -718,7 +718,10 @@ $show = $CONF_FORUM['show_topics_perpage'];
 
 if ($forum > 0) {
     $addforumvar = "&amp;forum=" . $forum;
-    $topicCount = DB_count($_TABLES['forum_topic'], array('pid', 'forum'), array(0, $forum));
+    require_once $CONF_FORUM['path_include'] . 'forum_topic_likes.php';
+    $hideAnonymous = !COM_isAnonUser() && $CONF_FORUM['show_anonymous_posts'] == 0;
+    list($topicCount) = DB_fetchArray(DB_query("SELECT COUNT(*) FROM {$_TABLES['forum_topic']} topic"
+        . forum_topicListingFilter($forum, $hideAnonymous)));
 } else {
     $topicCount = DB_count($_TABLES['forum_topic'], 'pid', 0);
 }
@@ -1025,6 +1028,18 @@ if ($forum > 0) {
     $topiclisting->parse ('img_desc4', 'sort_desc');
     $topiclisting->parse ('img_desc5', 'sort_desc');
 
+    $showTopicLikes = forum_topicLikesEnabled();
+    $topiclisting->set_var('show_topic_likes', $showTopicLikes ? 1 : 0);
+    $topiclisting->set_var('topic_list_columns', $showTopicLikes ? 5 : 4);
+    $topiclisting->set_var('topic_list_columns_default', $showTopicLikes ? 6 : 5);
+    $topiclisting->set_var('LANG_TOTAL_LIKES', isset($LANG_GF01['TOTAL_LIKES']) ? $LANG_GF01['TOTAL_LIKES'] : 'Total Likes');
+    $topiclisting->parse('img_asc6', 'sort_asc');
+    $topiclisting->parse('img_desc6', 'sort_desc');
+    if (!$showTopicLikes && $sort == 6) {
+        $sort = 5;
+        $order = 1;
+    }
+
     switch($sort) {
         case 1:
             if ($order == 0) {
@@ -1071,6 +1086,10 @@ if ($forum > 0) {
                 $topiclisting->parse ('img_desc5', 'sort_desc_on');
             }
             break;
+        case 6:
+            $sortOrder = $order == 0 ? 'total_likes ASC' : 'total_likes DESC';
+            $topiclisting->parse($order == 0 ? 'img_asc6' : 'img_desc6', $order == 0 ? 'sort_asc_on' : 'sort_desc_on');
+            break;
         default:
             $sortOrder = "lastupdated DESC";
             $topiclisting->parse ('img_desc5', 'sort_desc_on');
@@ -1079,15 +1098,9 @@ if ($forum > 0) {
 
     $base_url .= "&amp;order=$order&amp;sort=$sort";
 
-    // Retrieve all the Topic Records - where pid is 0 - check to see if user does not want to see anonymous posts. Remove any topic that does not have at least 1 post by a regular user
-    if (!COM_isAnonUser() AND $CONF_FORUM['show_anonymous_posts'] == 0) {
-        $sql  = "SELECT * FROM {$_TABLES['forum_topic']} topic WHERE forum = '$forum' AND pid = 0 
-			AND (uid > 1 
-			OR (SELECT uid FROM {$_TABLES['forum_topic']} ft2 WHERE ft2.pid = topic.id AND uid > 1 LIMIT 1) > 1)";
-    } else {
-        $sql  = "SELECT * FROM {$_TABLES['forum_topic']} topic WHERE forum = '$forum' AND pid = 0 ";
-    }
-    $sql .= "ORDER BY sticky DESC, $sortOrder, id DESC LIMIT $offset, $show";
+    // The listing is already permission-checked above. Compute likes before pagination.
+    $sql = forum_topicListingQuery($forum, $hideAnonymous,
+        $showTopicLikes, $sortOrder, $offset, $show);
     $topicResults = DB_query($sql);
     $totalresults = DB_numRows($topicResults);
 
@@ -1326,6 +1339,7 @@ if ($forum > 0) {
         $topiclisting->set_var ('moved', $moved);
         $topiclisting->set_var ('views', COM_numberFormat($record['views']));
         $topiclisting->set_var ('replies', COM_numberFormat($record['replies']));
+        $topiclisting->set_var('total_likes', $showTopicLikes ? COM_numberFormat((int) $record['total_likes']) : '');
         $topiclisting->set_var ('lastdate', $lastdate);
         $topiclisting->set_var ('lastpostid', $lastreply['id']);
 		$topiclisting->set_var ('lastpostURL', forum_buildForumPostURL($lastreply['id']));

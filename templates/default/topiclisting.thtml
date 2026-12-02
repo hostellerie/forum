@@ -32,6 +32,7 @@
           <td class="aligncenter pluginCellSubTitle"><span style="white-space:normal">{LANG_VIEWS}</span><br{xhtml}><a href="index.php?forum={forum_id}&amp;order=0&amp;sort=2">{img_asc2}</a>&nbsp;<a href="index.php?forum={forum_id}&amp;order=1&amp;sort=2">{img_desc2}</a></td>
           <td class="aligncenter pluginCellSubTitle"><span style="white-space:normal">{LANG_REPLIES}</span><br{xhtml}><a href="index.php?forum={forum_id}&amp;order=0&amp;sort=3">{img_asc3}</a>&nbsp;<a href="index.php?forum={forum_id}&amp;order=1&amp;sort=3">{img_desc3}</a></td>
           <!-- <td class="aligncenter pluginCellSubTitle"><span style="white-space:normal">{LANG_AUTHOR}</span><br{xhtml}><a href="index.php?forum={forum_id}&amp;order=0&amp;sort=4">{img_asc4}</a>&nbsp;<a href="index.php?forum={forum_id}&amp;order=1&amp;sort=4">{img_desc4}</a></td> -->
+          {!if show_topic_likes}<td class="aligncenter pluginCellSubTitle">{LANG_TOTAL_LIKES}<br{xhtml}><a href="index.php?forum={forum_id}&amp;order=0&amp;sort=6">{img_asc6}</a>&nbsp;<a href="index.php?forum={forum_id}&amp;order=1&amp;sort=6">{img_desc6}</a></td>{!endif}
           <td class="aligncenter pluginCellSubTitle"><span style="white-space:normal">{LANG_LASTPOST}</span><br{xhtml}><a href="index.php?forum={forum_id}&amp;order=0&amp;sort=5">{img_asc5}</a>&nbsp;<a href="index.php?forum={forum_id}&amp;order=1&amp;sort=5">{img_desc5}</a></td>
                                 </tr>
                                         {topic_record}
@@ -59,6 +60,7 @@
     </td>
     <td class="aligncenter pluginCol" style="width:45px; white-space:normal;">{views}</td>
     <td class="aligncenter pluginCol" style="width:45px; white-space:normal;">{replies}</td>
+    {!if show_topic_likes}<td class="aligncenter pluginCol">{total_likes}</td>{!endif}
     <td style="width:20%;" onmouseover="this.style.cursor='pointer';" onclick="window.location.href='{lastpostURL}'" title="{LANG_lastpost}">
             <table width="100%" border="0" cellspacing="0" cellpadding="0">
                     <tr>
@@ -75,7 +77,7 @@
 
 <!-- BEGIN no_records_message -->
 <tr class="pluginRollOut" onmouseover="className='pluginRollOver';" onmouseout="className='pluginRollOut pluginLinks';">
-    <td class="pluginCol" colspan="5">{records_message}</td>
+    <td class="pluginCol" colspan="{topic_list_columns_default}">{records_message}</td>
 </tr>
 <!-- END no_records_message -->
 

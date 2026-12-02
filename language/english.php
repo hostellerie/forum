@@ -71,6 +71,7 @@ $LANG_GF01['RE']             = 'Re: ';
 $LANG_GF01['DATE']           = 'Date';
 $LANG_GF01['VIEWS']          = 'Views';
 $LANG_GF01['REPLIES']        = 'Replies';
+$LANG_GF01['TOTAL_LIKES']    = 'Total Likes';
 $LANG_GF01['NAME']           = 'Name:';
 $LANG_GF01['DESCRIPTION']    = 'Description: ';
 $LANG_GF01['TOPIC']          = 'Topic';

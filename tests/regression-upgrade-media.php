@@ -227,3 +227,9 @@ $end = strpos($migrateSource, "\nfunction migrate_topicsList", $start);
 eval(substr($migrateSource, $start, $end - $start));
 check(prepareStringForDB("O'Reilly", 'html', false, false) === addslashes("O'Reilly"), 'Migration escapes unfiltered HTML on PHP 5.6 and PHP 8');
 check(prepareStringForDB('<test>', 'text', false, false) === '&lt;test&gt;', 'Migration escapes text without magic quotes API');
+
+foreach (array('default','denim','denim_three') as $theme) {
+    $listing = file_get_contents($root . '/templates/' . $theme . '/topiclisting.thtml');
+    check(strpos($listing,'sort=6') !== false && strpos($listing,'{total_likes}') !== false &&
+        strpos($listing,'show_topic_likes') !== false, $theme . ' optional sortable topic likes');
+}

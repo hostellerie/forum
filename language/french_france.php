@@ -80,6 +80,7 @@ $LANG_GF01 = array(
     'DATE' => 'Date',
     'VIEWS' => 'Vu',
     'REPLIES' => 'Réponses',
+    'TOTAL_LIKES' => 'Total des J\'aime',
     'NAME' => 'Nom :',
     'DESCRIPTION' => 'Description : ',
     'TOPIC' => 'Sujet',

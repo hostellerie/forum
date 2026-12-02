@@ -16,12 +16,14 @@
 
     {pagenavigation}
 
+    {!if show_topic_likes}<div class="forum-like-sort-mobile">{LANG_TOTAL_LIKES}: <a href="index.php?forum={forum_id}&amp;order=0&amp;sort=6">{img_asc6}</a> <a href="index.php?forum={forum_id}&amp;order=1&amp;sort=6">{img_desc6}</a></div>{!endif}
     <table class="uk-table uk-table-hover uk-table-striped glforum-table forum-responsive-table">
         <thead>
             <tr>
                 <th>{LANG_TOPIC}<br{xhtml}><a href="index.php?forum={forum_id}&amp;order=0&amp;sort=1">{img_asc1}</a>&nbsp;<a href="index.php?forum={forum_id}&amp;order=1&amp;sort=1">{img_desc1}</a></th>
                 <th class="forum-stat">{LANG_VIEWS}<br{xhtml}><a href="index.php?forum={forum_id}&amp;order=0&amp;sort=2">{img_asc2}</a>&nbsp;<a href="index.php?forum={forum_id}&amp;order=1&amp;sort=2">{img_desc2}</a></th>
                 <th class="forum-stat">{LANG_REPLIES}<br{xhtml}><a href="index.php?forum={forum_id}&amp;order=0&amp;sort=3">{img_asc3}</a>&nbsp;<a href="index.php?forum={forum_id}&amp;order=1&amp;sort=3">{img_desc3}</a></th>
+                {!if show_topic_likes}<th class="forum-stat">{LANG_TOTAL_LIKES}<br{xhtml}><a href="index.php?forum={forum_id}&amp;order=0&amp;sort=6">{img_asc6}</a>&nbsp;<a href="index.php?forum={forum_id}&amp;order=1&amp;sort=6">{img_desc6}</a></th>{!endif}
                 <th class="forum-lastpost">{LANG_LASTPOST}<br{xhtml}><a href="index.php?forum={forum_id}&amp;order=0&amp;sort=5">{img_asc5}</a>&nbsp;<a href="index.php?forum={forum_id}&amp;order=1&amp;sort=5">{img_desc5}</a></th>
             </tr>
         </thead>
@@ -45,7 +47,7 @@
         <div class="glforum-topic-record" onmouseover="this.style.cursor='pointer';" onclick="window.location.href='viewtopic.php?showtopic={topic_id}'">
             <div class="glforum-folderimg">{folderimg}</div>
             <div class="glforum-topic-name">{moved}<a href="viewtopic.php?showtopic={topic_id}" data-uk-tooltip title="{topicinfo}">{subject}</a>
-            <div class="forum-inline-stats">{LANG_VIEWS}: {views} · {LANG_REPLIES}: {replies}</div>
+            <div class="forum-inline-stats">{LANG_VIEWS}: {views} · {LANG_REPLIES}: {replies}{!if show_topic_likes} · {LANG_TOTAL_LIKES}: {total_likes}{!endif}</div>
         {!if displaypageslink}<div class="glforum-topic-displaypageslink">{gotomsg}&nbsp;{displaypageslink}</div>{!endif}
             </div>
         </div>
@@ -56,6 +58,7 @@
     <td class="forum-stat uk-text-center">
         {replies}
     </td>
+    {!if show_topic_likes}<td class="forum-stat uk-text-center">{total_likes}</td>{!endif}
     <td class="forum-lastpost">
         <div class="glforum-topic-lastpost">
             <a href="{lastpostURL}" data-uk-tooltip title="{LANG_lastpost}">{LANG_BY}{lastposter}<br{xhtml}>
@@ -67,7 +70,7 @@
 
 <!-- BEGIN no_records_message -->
 <tr>
-    <td colspan="4">
+    <td colspan="{topic_list_columns}">
         <div class="glforum-topic-record">
             {records_message}
         </div>
