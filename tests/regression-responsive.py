@@ -40,6 +40,9 @@ for (const box of document.querySelectorAll('.test-column')) {
  const section = box.querySelector('.forum-section-heading');
  const title = section.querySelector('h2').getBoundingClientRect(), actions = section.querySelector('.forum-section-actions').getBoundingClientRect();
  function check(condition, message) { if (!condition) errors.push(width + ': ' + message); }
+ const author = box.querySelector('.forum-post-author').getBoundingClientRect(), meta = box.querySelector('.forum-post-meta').getBoundingClientRect();
+ if (width > 480) check(meta.top < author.bottom && meta.left >= author.right - 1, 'post metadata beside author');
+ else check(meta.top >= author.bottom - 1, 'post metadata wraps on narrow column');
  check(post.getBoundingClientRect().width === 48 && image.getBoundingClientRect().width <= 48, 'avatar size');
  check(box.scrollWidth <= box.clientWidth + 1, 'horizontal overflow');
  check(box.querySelector('.forum-post-body img').getBoundingClientRect().width <= width, 'media overflow');

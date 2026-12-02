@@ -73,6 +73,28 @@ define('XHTML', ' /');
 $CONF_FORUM = array('path_include' => $root . '/include/', 'charset' => 'UTF-8', 'allow_smilies' => false, 'use_censor' => false, 'use_glfilter' => false);
 function PLG_replacetags($str) { return $str; }
 require_once $root . '/include/gf_format.php';
+// Exercise the real Geeklog callback contract, including the global right-block override.
+function forum_registerLayoutAssets() {}
+function COM_showBlocks($side) { return $side; }
+function COM_createHTMLDocument($content, $info) {
+    $GLOBALS['blockInfo'] = $info;
+    $callback = $info['what'];
+    return array(call_user_func($callback[0], $callback[1], 'left'),
+        ($info['rightblock'] || $GLOBALS['forceRight']) ? call_user_func($callback[0], $callback[1], 'right') : '');
+}
+$layoutContent = 'forum';
+foreach (array(false, true) as $forceRight) {
+    foreach (array('noblocks' => array('', ''), 'leftblocks' => array('left', ''),
+        'rightblocks' => array('', 'right'), 'allblocks' => array('left', 'right')) as $mode => $expected) {
+        $CONF_FORUM['showblocks'] = $mode;
+        $CONF_FORUM['usermenu'] = 'blockmenu';
+        check(gf_createHTMLDocument($layoutContent, 'Forum') === $expected, $mode . ' with global right override ' . (int) $forceRight);
+        check($CONF_FORUM['add_forum_menu_check'] === ($mode === 'noblocks' ? 0 : 1), $mode . ' menu block eligibility');
+    }
+}
+unset($CONF_FORUM['showblocks']);
+check(gf_createHTMLDocument($layoutContent, 'Forum') === array('left', ''), 'Default left block mode');
+
 $rendered = gf_formatTextBlock('[quote]hello[br]world[/quote]', 'text');
 check(strpos($rendered, '[br]') === false && strpos($rendered, '<br') !== false, 'Standalone BBCode break renders correctly');
 

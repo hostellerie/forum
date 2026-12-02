@@ -63,28 +63,30 @@ function gf_createHTMLDocument(&$content = '', $subject = '', $noIndex = 0, $can
     } else {
         $information['pagetitle'] = $LANG_GF01['FORUM'];
     }
-    $information['what'] = 'menu';
-    $information['rightblock'] = false;
-
-    if ($CONF_FORUM['showblocks'] == 'noblocks' OR $CONF_FORUM['showblocks'] == 'rightblocks') {
-        $information['what'] = 'none';
-    } elseif ($CONF_FORUM['showblocks'] == 'leftblocks' OR $CONF_FORUM['showblocks'] == 'allblocks') {
-        if ($CONF_FORUM['usermenu'] == 'blockmenu') {
-            $CONF_FORUM['add_forum_menu_check'] = 1;
-        }
+    // Geeklog may force right blocks globally even when rightblock is false.
+    // Its custom block renderer is the supported way to enforce both sides.
+    $mode = $CONF_FORUM['showblocks'];
+    if (!in_array($mode, array('noblocks', 'leftblocks', 'rightblocks', 'allblocks'), true)) {
+        $mode = 'leftblocks';
     }
-
-    if ($CONF_FORUM['showblocks'] == 'rightblocks') {
-        $information['rightblock'] = true;
-        if ($CONF_FORUM['usermenu'] == 'blockmenu') {
-            $CONF_FORUM['add_forum_menu_check'] = 1;
-        }
-    } elseif ($CONF_FORUM['showblocks'] == 'allblocks') {
-        $information['rightblock'] = true;
-    }
+    $information['what'] = array('gf_showForumBlocks', $mode);
+    $information['rightblock'] = ($mode === 'rightblocks' || $mode === 'allblocks');
+    $CONF_FORUM['add_forum_menu_check'] = ($mode !== 'noblocks' && $CONF_FORUM['usermenu'] === 'blockmenu') ? 1 : 0;
 
     forum_registerLayoutAssets();
     return COM_createHTMLDocument('<div class="forum-layout">' . $content . '</div>', $information);
+}
+
+/**
+ * Filter Geeklog's normal block renderer by Forum's column configuration.
+ */
+function gf_showForumBlocks($mode, $side)
+{
+    if (($side === 'left' && ($mode === 'leftblocks' || $mode === 'allblocks')) ||
+        ($side === 'right' && ($mode === 'rightblocks' || $mode === 'allblocks'))) {
+        return COM_showBlocks($side);
+    }
+    return '';
 }
 
 function convertlinebreaks ($text) {

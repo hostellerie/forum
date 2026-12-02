@@ -57,7 +57,7 @@
 .forum-layout .forum-responsive-table .glforum-lastpost,
 .forum-layout .forum-responsive-table .glforum-topic-lastpost { font-size: .88em; overflow-wrap: anywhere; }
 .forum-layout .forum-inline-stats { display: none; font-size: .8em; margin-top: .15rem; }
-.forum-layout .forum-post-header { justify-content: space-between; align-items: flex-start; padding: .6rem .75rem; border-bottom: 1px solid rgba(128,128,128,.25); }
+.forum-layout .forum-post-header { justify-content: space-between; align-items: center; padding: .5rem .75rem; border-bottom: 1px solid rgba(128,128,128,.25); }
 .forum-layout .forum-post-header-cell { padding: 0 !important; }
 .forum-layout .forum-post-author { flex: 1 1 10rem; flex-wrap: nowrap; align-items: flex-start; }
 .forum-layout .forum-post-avatar {
@@ -94,7 +94,8 @@
 .forum-layout .forum-post-moderation summary { padding: .2rem .45rem; border: 1px solid rgba(128,128,128,.35); border-radius: .25rem; }
 .forum-layout .forum-post-moderation form { display: flex; flex-wrap: wrap; gap: .25rem; margin: .35rem 0 0; max-width: 100%; }
 .forum-layout .forum-post-moderation select { max-width: 100%; min-width: 0; }
-.forum-layout .forum-post-body { padding: .8rem .75rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.forum-layout [class*="glforum-panel-topic-container"] { padding: 0; }
+.forum-layout .forum-post-body { padding: .65rem .75rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .forum-layout .forum-post-body img,
 .forum-layout .forum-post-body video { max-width: 100% !important; height: auto; }
 .forum-layout .forum-post-body iframe,
@@ -116,11 +117,11 @@
 
 @container forum (max-width: 680px) {
     .forum-layout .forum-post-header { padding: .5rem; }
-    .forum-layout .forum-post-meta { justify-content: flex-start; flex: 1 1 100%; }
     .forum-layout .forum-listing .forum-responsive-table th,
     .forum-layout .forum-listing .forum-responsive-table td { padding: .4rem .3rem; }
 }
 @container forum (max-width: 480px) {
+    .forum-layout .forum-post-meta { justify-content: flex-start; flex: 1 1 100%; }
     .forum-layout .forum-toolbar-jump { flex: 1 1 100%; }
     .forum-layout .forum-toolbar-jump select { width: 100%; }
     .forum-layout .forum-listing .forum-responsive-table .forum-stat { display: none; }
