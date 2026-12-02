@@ -69,31 +69,16 @@
             markDirty();
         }
 
-        function isEmptyFinalQuoteLine(quote, range) {
+        function isAtQuoteEnd(quote, range) {
             if (!range || !range.collapsed) {
                 return false;
             }
-            var node = range.startContainer;
-            while (node && node !== quote && !(node.nodeType === 1 && /^(P|DIV)$/.test(node.tagName))) {
-                node = node.parentNode;
-            }
-            if (!node || node === quote) {
-                return !quote.textContent.trim() && !quote.querySelector('img,video,audio,iframe,[data-forum-autotag]');
-            }
-            if (node.textContent.trim() || node.querySelector('img,video,audio,iframe,[data-forum-autotag]')) {
-                return false;
-            }
-            // Only exit on the last line, never in a blank line mid-quote.
             var tail = document.createRange();
-            tail.setStartAfter(node);
+            tail.setStart(range.endContainer, range.endOffset);
             tail.setEnd(quote, quote.childNodes.length);
             var contents = tail.cloneContents();
-            if (contents.textContent.trim() || contents.querySelector('img,video,audio,iframe,[data-forum-autotag]')) {
-                return false;
-            }
-            // Remove the empty line created by the first Enter.
-            node.parentNode.removeChild(node);
-            return true;
+            return !contents.textContent.trim() &&
+                !contents.querySelector('img,video,audio,iframe,object,embed,hr,[data-forum-autotag]');
         }
 
         function rememberSelection() {
@@ -266,7 +251,7 @@
             }
 
             var quote = quoteAtRange(savedRange);
-            if (quote && isEmptyFinalQuoteLine(quote, savedRange)) {
+            if (quote && isAtQuoteEnd(quote, savedRange)) {
                 event.preventDefault();
                 exitQuote(quote);
                 return;
