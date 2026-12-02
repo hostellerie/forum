@@ -73,6 +73,7 @@ $PLG_forum_MESSAGE3002 = $LANG32[9]; // This plugin requires a newer version of 
 */
 $_TABLES['forum_userprefs']    = $_DB_table_prefix . 'forum_userprefs';
 $_TABLES['forum_topic']        = $_DB_table_prefix . 'forum_topic';
+$_TABLES['forum_submission']   = $_DB_table_prefix . 'forum_submission';
 $_TABLES['forum_categories']   = $_DB_table_prefix . 'forum_categories';
 $_TABLES['forum_forums']       = $_DB_table_prefix . 'forum_forums';
 $_TABLES['forum_watch']        = $_DB_table_prefix . 'forum_watch';
@@ -312,6 +313,75 @@ function plugin_cclabel_forum()
     }
 }
 
+/** Native Geeklog submission integration. The core's generic copy uses REPLACE,
+ * which is unsuitable for Forum's auto-increment IDs and per-forum permissions. */
+function plugin_ismoderator_forum()
+{
+    global $_USER, $CONF_FORUM;
+    require_once $CONF_FORUM['path_include'] . 'forum_submission.php';
+    $uid = isset($_USER['uid']) ? (int) $_USER['uid'] : 1;
+    return forum_submissionReviewWhere($uid) !== '1=0';
+}
+
+function plugin_submissioncount_forum()
+{
+    global $_USER, $_TABLES, $CONF_FORUM;
+    require_once $CONF_FORUM['path_include'] . 'forum_submission.php';
+    $where = forum_submissionReviewWhere(isset($_USER['uid']) ? $_USER['uid'] : 1);
+    if ($where === '1=0') {
+        return 0;
+    }
+    $result = DB_query("SELECT COUNT(*) AS total FROM {$_TABLES['forum_submission']} WHERE claimed = 0 AND ($where)", 1);
+    if ($result === false) {
+        return 0;
+    }
+    $row = DB_fetchArray($result, false);
+    return (int) $row['total'];
+}
+
+function plugin_itemlist_forum()
+{
+    global $_USER, $_TABLES, $CONF_FORUM;
+    require_once $CONF_FORUM['path_include'] . 'forum_submission.php';
+    $where = forum_submissionReviewWhere(isset($_USER['uid']) ? $_USER['uid'] : 1);
+    if ($where === '1=0') {
+        return;
+    }
+    $plugin = new Plugin();
+    $plugin->submissionlabel = forum_submissionLabel('title');
+    $plugin->submissionhelpfile = '';
+    // The generic core table renders values as HTML. Encode untrusted subject
+    // including backslashes, which its formatter otherwise strips.
+    $subject = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(subject, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), CHAR(34), '&quot;'), CHAR(39), '&#39;'), CHAR(92), '&#92;')";
+    $plugin->getsubmissionssql = "SELECT id, $subject AS subject, forum, CONCAT(spam, ' / ', claimed) AS flags FROM {$_TABLES['forum_submission']} WHERE ($where) ORDER BY submitted DESC, id DESC";
+    $plugin->addSubmissionHeading(forum_submissionLabel('subject'));
+    $plugin->addSubmissionHeading(forum_submissionLabel('forum'));
+    $plugin->addSubmissionHeading(forum_submissionLabel('flags'));
+    return $plugin;
+}
+
+function plugin_moderationvalues_forum()
+{
+    global $_TABLES;
+    // Same table intentionally skips the generic DB_copy/REPLACE. The guarded
+    // approval hook allocates an independent public post ID.
+    return array('id', $_TABLES['forum_submission'], 'id', $_TABLES['forum_submission']);
+}
+
+function plugin_moderationapprove_forum($id)
+{
+    global $CONF_FORUM;
+    require_once $CONF_FORUM['path_include'] . 'forum_submission.php';
+    return forum_submissionModerate($id, true);
+}
+
+function plugin_moderationdelete_forum($id)
+{
+    global $CONF_FORUM;
+    require_once $CONF_FORUM['path_include'] . 'forum_submission.php';
+    return forum_submissionModerate($id, false);
+}
+
 /**
 * returns the administrative option for this plugin
 *
@@ -361,6 +431,7 @@ function plugin_user_delete_forum ($uid)
     DB_query("DELETE FROM {$_TABLES['forum_userprefs']} WHERE uid ='$uid'");
     DB_query("DELETE FROM {$_TABLES['forum_log']} WHERE uid ='$uid'");
     DB_query("UPDATE {$_TABLES['forum_topic']} SET uid = 1 WHERE uid = '$uid'");
+    DB_query("DELETE FROM {$_TABLES['forum_submission']} WHERE uid = " . (int) $uid . " AND claimed = 0", 1);
 }
 
 function plugin_profileextrassave_forum($uid = '')
@@ -1160,7 +1231,7 @@ function plugin_autouninstall_forum()
 {
     $out = array (
         /* give the name of the tables, without $_TABLES[] */
-        'tables' => array('forum_topic','forum_categories','forum_forums',
+        'tables' => array('forum_topic','forum_submission','forum_categories','forum_forums',
                           'forum_watch','forum_moderators','forum_banned_ip',
                           'forum_log', 'forum_userprefs','forum_userinfo'),
         /* give the full name of the group, as in the db */

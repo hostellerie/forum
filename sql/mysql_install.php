@@ -30,6 +30,9 @@
 // | Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.           |
 // +---------------------------------------------------------------------------+
 
+require_once dirname(__DIR__) . '/include/forum_submission.php';
+$_SQL[] = forum_submissionSchema();
+
 // Table structure for table `forum_categories`
 $_SQL[] = "CREATE TABLE {$_TABLES['forum_categories']} (
   cat_order smallint(4) NOT NULL default '0',

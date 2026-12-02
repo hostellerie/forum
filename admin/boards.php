@@ -782,6 +782,7 @@ function forum_deleteForum($id) {
     }
     // Now delete all these forum posts for all topics in the forum
     DB_query("DELETE FROM {$_TABLES['forum_topic']} WHERE forum='$id'");
+    DB_query("DELETE FROM {$_TABLES['forum_submission']} WHERE forum = " . (int) $id . " AND claimed = 0", 1);
     // Now delete anything else related to forum
     DB_query("DELETE FROM {$_TABLES['forum_moderators']} WHERE mod_forum='$id'");
     DB_query("DELETE FROM {$_TABLES['forum_watch']} WHERE forum_id ='$id'");
@@ -802,6 +803,7 @@ function forum_mergeForum($id, $new_id) {
     global $_TABLES;
 
     DB_query("UPDATE {$_TABLES['forum_topic']} SET forum='$new_id' WHERE forum='$id'");
+    DB_query("UPDATE {$_TABLES['forum_submission']} SET forum = " . (int) $new_id . " WHERE forum = " . (int) $id . " AND claimed = 0", 1);
     DB_query("UPDATE {$_TABLES['forum_watch']} SET forum_id='$new_id' WHERE forum_id='$id'");
     DB_query("UPDATE {$_TABLES['forum_log']} SET forum='$new_id' WHERE forum='$id'");
 

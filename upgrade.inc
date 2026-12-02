@@ -261,7 +261,8 @@ function upgrade_296()
     require_once __DIR__ . '/include/forum_config.php';
     require_once __DIR__ . '/include/forum_solved.php';
     require_once __DIR__ . '/include/forum_post_permissions.php';
-    return forum_solvedInstallSchema() && forum_postPolicyInstallSchema() && forum_config_register() ? 0 : 95;
+    require_once __DIR__ . '/include/forum_submission.php';
+    return forum_solvedInstallSchema() && forum_postPolicyInstallSchema() && forum_submissionInstallSchema() && forum_config_register() ? 0 : 95;
 }
 
 ?>

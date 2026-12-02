@@ -33,6 +33,47 @@
 // | Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.           |
 // +---------------------------------------------------------------------------+
 
+if (isset($_GET['mode']) && $_GET['mode'] === 'editsubmission') {
+    require_once '../../../lib-common.php';
+    if (!in_array('forum', $_PLUGINS)) {
+        COM_handle404();
+        exit;
+    }
+    require_once $CONF_FORUM['path_include'] . 'forum_submission.php';
+    $row = forum_submissionRow(isset($_GET['id']) ? $_GET['id'] : 0);
+    $uid = isset($_USER['uid']) ? (int) $_USER['uid'] : 1;
+    if (!$row || !forum_submissionCanReview($row['forum'], $uid)) {
+        forum_submissionAbort('denied');
+    }
+    $charset = COM_getCharset();
+    $escape = function ($value) use ($charset) {
+        return htmlspecialchars((string) $value, ENT_QUOTES, $charset);
+    };
+    $title = forum_submissionLabel('review');
+    $display = COM_startBlock($title);
+    foreach (array('subject'=>'subject', 'author'=>'name', 'forum'=>'forum', 'message'=>'comment') as $label => $field) {
+        $display .= '<p><strong>' . $escape(forum_submissionLabel($label)) . '</strong></p>'
+            . '<div style="white-space:pre-wrap;overflow-wrap:break-word">' . $escape($row[$field]) . '</div>';
+    }
+    $display .= '<p>' . $escape(forum_submissionLabel('spam')) . ': ' . $escape(forum_submissionLabel($row['spam'] ? 'yes' : 'no')) . '</p>';
+    if (!$row['claimed']) {
+        $display .= '<form method="post" action="' . $escape($_CONF['site_admin_url']) . '/moderation.php">'
+            . '<input type="hidden" name="mode" value="moderation"' . XHTML . '>'
+            . '<input type="hidden" name="type" value="forum"' . XHTML . '>'
+            . '<input type="hidden" name="count" value="1"' . XHTML . '>'
+            . '<input type="hidden" name="id[0]" value="' . (int) $row['id'] . '"' . XHTML . '>'
+            . '<input type="hidden" name="' . CSRF_TOKEN . '" value="' . $escape(SEC_createToken()) . '"' . XHTML . '>'
+            . '<button type="submit" class="uk-button uk-button-primary" name="action[0]" value="approve">'
+            . $escape($LANG29[1]) . '</button> '
+            . '<button type="submit" class="uk-button" name="action[0]" value="delete">'
+            . $escape($LANG29[2]) . '</button></form>';
+    }
+    $display .= '<p>' . COM_createLink($escape(forum_submissionLabel('back')), $_CONF['site_admin_url'] . '/moderation.php') . '</p>';
+    $display .= COM_endBlock();
+    COM_output(COM_createHTMLDocument($display, array('pagetitle'=>$title)));
+    exit;
+}
+
 include_once 'gf_functions.php';
 
 $display = '';

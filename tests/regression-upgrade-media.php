@@ -133,10 +133,7 @@ $functionsSource = file_get_contents($root . '/functions.inc');
 $start = strpos($functionsSource, 'function forum_notificationsEnabled()');
 $end = strpos($functionsSource, "\n}", $start);
 eval(substr($functionsSource, $start, $end - $start + 2));
-$notificationSource = file_get_contents($root . '/public_html/createtopic.php');
-$start = strpos($notificationSource, 'function gf_setnotification(');
-$end = strrpos($notificationSource, '?>');
-eval(substr($notificationSource, $start, $end - $start));
+require_once $root . '/include/forum_notifications.php';
 
 foreach (array(false, 0, '0', null, 'false') as $disabled) {
     $CONF_FORUM['allow_notification'] = $disabled;

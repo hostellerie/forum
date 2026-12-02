@@ -270,6 +270,11 @@ function gf_updateSystem() {
     if (version_compare(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'forum'"), '2.9.6', '>=')) {
         require_once $_CONF['path'] . 'plugins/forum/include/forum_solved.php';
         require_once $_CONF['path'] . 'plugins/forum/include/forum_post_permissions.php';
+        require_once $_CONF['path'] . 'plugins/forum/include/forum_submission.php';
+        if (!forum_submissionInstallSchema()) {
+            COM_errorLog('Forum: unable to initialize submission schema');
+            return;
+        }
         if (!forum_postPolicyInstallSchema()) {
             COM_errorLog('Forum: unable to initialize posting policy schema');
         }
@@ -280,7 +285,10 @@ function gf_updateSystem() {
         if (!DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('profile', 'forum'))
             || !DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('post_speedlimit_member', 'forum'))
             || !DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('auto_close_days', 'forum'))
-            || !DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('allow_solved_topics', 'forum'))) {
+            || !DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('allow_solved_topics', 'forum'))
+            || !DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('submission_guests', 'forum'))
+            || !DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('submission_members', 'forum'))
+            || !DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('submission_spam', 'forum'))) {
             require_once $_CONF['path'] . 'plugins/forum/include/forum_config.php';
             forum_config_register();
         }

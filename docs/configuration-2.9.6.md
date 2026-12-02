@@ -41,3 +41,31 @@ their permissions. The separate registration-to-view, group access,
 read-only, locked and auto-closed restrictions still apply. Open Forum
 administration once after replacing an already installed 2.9.6 snapshot to
 add the new columns. English and French controls are available.
+
+## Native Geeklog submission queue (issue #31)
+
+All three switches under Forum → Advanced settings are off by default:
+moderate guest submissions; moderate all non-moderator submissions (including
+guests); hold spam-flagged new posts for review (only when the enabled spam
+filter returns a positive result to Forum). Existing spam rejection remains
+the default; editing an existing post is not queued.
+
+New topics and replies are stored separately from published posts, after
+normal access, CAPTCHA, speed limit and content validation. Review them in
+Geeklog's Administration → Submissions. The native edit link opens a safe
+read-only preview with approve/reject controls; local edit moderators can
+only see and act on their permitted forums. Forum administrators can review
+all pending items. Approval rechecks the original author's current access,
+account, login requirement, topic and posting restrictions and allocates a
+new public ID and timestamp. Publication updates counters, RSS, plugins,
+caches and notifications; rejection never publishes the content. Disabling
+the switches does not automatically publish existing pending submissions.
+
+The optional per-group rule and spam confidence/rating need separate design.
+Legacy MyISAM tables cannot guarantee atomic publication across all side
+effects. A submission is atomically claimed before publication; if execution
+is interrupted after the public insert, a claimed row is never automatically
+retried. Administrators should check the error log (submission/public post ID),
+verify publication and rebuild counters if necessary before manually resolving
+a claimed record. Do not reset a claim without checking for a published post.
+Open Forum administration once after replacing an existing 2.9.6 snapshot.

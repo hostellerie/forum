@@ -77,6 +77,9 @@ function forum_config_defaults()
 
     // Optional discussion resolution status.
     $CONF_FORUM['allow_solved_topics'] = false;
+    $CONF_FORUM['submission_guests'] = false;
+    $CONF_FORUM['submission_members'] = false;
+    $CONF_FORUM['submission_spam'] = false;
 
     // How many users to show on one page in the memberlist results
     $CONF_FORUM['show_members_perpage'] = 20;
@@ -156,6 +159,9 @@ function forum_config_schema()
         'post_speedlimit_member' => array('text', 'Member posting interval (seconds; -1 = inherit, 0 = disabled)', 'Délai de publication des membres (secondes ; -1 = héritage, 0 = désactivé)'),
         'auto_close_days' => array('text', 'Automatically close inactive discussions (days; 0 = disabled)', 'Fermer automatiquement les discussions inactives (jours ; 0 = désactivé)'),
         'allow_solved_topics' => array('select', 'Allow discussions to be marked solved', 'Autoriser le marquage des discussions résolues'),
+        'submission_guests' => array('select', 'Moderate guest submissions', 'Modérer les publications des visiteurs'),
+        'submission_members' => array('select', 'Moderate all non-moderator submissions', 'Modérer les publications hors modérateurs'),
+        'submission_spam' => array('select', 'Hold spam-flagged new posts for review', 'Mettre en attente les nouveaux messages signalés comme spam'),
         'show_members_perpage' => array('text', 'Members per page', 'Membres par page'),
         'show_memberslist_anonymous' => array('select', 'Allow guests to view member list', 'Autoriser les visiteurs à voir les membres'),
         'show_anonymous_posts' => array('select', 'Show anonymous posts by default', 'Afficher les messages anonymes par défaut'),

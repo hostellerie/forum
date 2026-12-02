@@ -18,10 +18,11 @@ The official milestones are https://github.com/Geeklog-Plugins/forum/milestones.
 | [#27](https://github.com/Geeklog-Plugins/forum/issues/27) | 2.9.6 | Optional inactivity closure, server-side enforcement, moderator reopening; manual validation pending |
 | [#38](https://github.com/Geeklog-Plugins/forum/issues/38) | 2.9.6 | Optional solved state, root owner/moderator controls, idempotent migration; manual validation pending |
 | [#98](https://github.com/Geeklog-Plugins/forum/issues/98) | 2.9.6 | Inherited login-to-post policy at category, forum and discussion level, server-side enforcement and regression tests; manual validation pending |
+| [#31](https://github.com/Geeklog-Plugins/forum/issues/31) | 2.9.6 | Native Geeklog submission moderation for guest/member posts and optional spam holds; private queue, scoped review and publication; manual validation pending |
 
-## Remaining official 2.9.6 features, proposed implementation order
+## Remaining scope
 
-1. [#31](https://github.com/Geeklog-Plugins/forum/issues/31): submission/moderation queue; design visibility, counters, notifications and spam handling before implementation. This is separate from the proposed Geeklog core email queue.
+Group-specific submission policies and spam confidence scores are optional follow-up proposals. The publication queue is separate from the proposed Geeklog core email queue.
 
 These are upstream 2.9.6 milestone items, not silently reassigned to 3.0.0.
 Review scope with upstream maintainers before releasing; if necessary, explicitly

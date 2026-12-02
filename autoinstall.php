@@ -76,6 +76,7 @@ function plugin_autoinstall_forum($pi_name)
     $tables = array(
         'forum_userprefs',
         'forum_topic',
+        'forum_submission',
         'forum_categories',
         'forum_forums',
         'forum_settings',
