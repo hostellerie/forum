@@ -59,3 +59,16 @@ check(strpos($result, '[media:123]') !== false && strpos($result, 'preview.jpg')
 $source = '<p><span data-forum-autotag="[media:123] [media:456]">Preview</span></p>';
 $result = forum_editor_htmlToHtml($source);
 check(strpos($result, '[media:123] [media:456]') !== false && strpos($result, 'Preview') === false, 'Multiple media tokens survive save');
+
+ 
+// A browser caret placeholder must not become an extra line in stored source.
+check(forum_editor_htmlToBBCode('<blockquote>hello</blockquote><p><br></p>') === '[quote]hello[/quote]', 'Quote exit placeholder is not stored');
+check(forum_editor_htmlToBBCode('<blockquote>hello<p><br></p></blockquote><p>after</p>') === '[quote]hello[/quote][p]after[/p]', 'Empty quote line is not stored');
+check(forum_editor_htmlToBBCode('<blockquote>hello<br data-forum-soft-break="1">world</blockquote>') === '[quote]hello[br]world[/quote]', 'Shift Enter remains a soft break');
+
+define('XHTML', ' /');
+$CONF_FORUM = array('path_include' => $root . '/include/', 'charset' => 'UTF-8', 'allow_smilies' => false, 'use_censor' => false, 'use_glfilter' => false);
+function PLG_replacetags($str) { return $str; }
+require_once $root . '/include/gf_format.php';
+$rendered = gf_formatTextBlock('[quote]hello[br]world[/quote]', 'text');
+check(strpos($rendered, '[br]') === false && strpos($rendered, '<br') !== false, 'Standalone BBCode break renders correctly');
