@@ -187,7 +187,7 @@ foreach (array('default', 'denim', 'denim_three') as $theme) {
         strpos($template, '{invisible_recaptcha}') !== false &&
         strpos($template, '<details class="forum-compose-smilies">') !== false, $theme . ' media picker, captcha, smileys and submit contract');
     $post = file_get_contents($root . '/templates/' . $theme . '/topic.thtml');
-    foreach (array('forum-post-header', 'forum-post-body', '{mod_functions}', '{topic_comment}', '{likes_control}', '{edittopic_link}', '{quotetopic_link}', '{blocks_showtopic}', '{ip_address}') as $part) {
+    foreach (array('forum-post-header', 'forum-post-sidebar', 'forum-post-grid', 'forum-post-content', 'forum-post-body', '{mod_functions}', '{topic_comment}', '{likes_control}', '{edittopic_link}', '{quotetopic_link}', '{blocks_showtopic}', '{ip_address}') as $part) {
         check(strpos($post, $part) !== false, $theme . ' preserves post element ' . $part);
     }
     check(strpos($post, '/forum/image_set/avatar.png') !== false && is_file($root . '/public_html/image_set/avatar.png'), $theme . ' existing fallback avatar');

@@ -26,10 +26,11 @@ layout = '''
     </table>
   </section>
   <article>
-    <div class="forum-post-header"><div class="forum-post-author"><div class="forum-post-avatar"><img class="userphoto" width="480" height="480" alt="Avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3C/svg%3E"></div><div class="forum-post-author-copy"><h4>Admin</h4><div class="forum-post-author-meta">Site Admin · En ligne</div></div></div>
-    <div class="forum-post-meta"><span>09/09/26 13:04</span><details class="forum-post-moderation"><summary>⚙</summary><form><select><option>Éditer le message</option></select><button>OK</button></form></details></div></div>
+    <div class="forum-post-header"><div class="forum-post-meta"><span>09/09/26 13:04</span><details class="forum-post-moderation"><summary>⚙</summary><form><select><option>Éditer le message</option></select><button>OK</button></form></details></div></div>
+    <div class="forum-post-grid"><aside class="forum-post-sidebar"><div class="forum-post-author"><div class="forum-post-avatar"><img class="userphoto" width="480" height="480" alt="Avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3C/svg%3E"></div><div class="forum-post-author-copy"><h4>Admin</h4><div class="forum-post-author-meta">Site Admin · En ligne</div></div></div></aside><div class="forum-post-content">
     <div class="forum-post-body"><p>Encore un test</p><img width="900" height="400" alt="Large image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='400'%3E%3C/svg%3E"><pre>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</pre></div>
     <div class="forum-post-actions"><button>Modifier</button><button>Citer</button></div>
+    </div></div>
   </article>
 </div>'''
 script = '''
@@ -40,12 +41,13 @@ for (const box of document.querySelectorAll('.test-column')) {
  const section = box.querySelector('.forum-section-heading');
  const title = section.querySelector('h2').getBoundingClientRect(), actions = section.querySelector('.forum-section-actions').getBoundingClientRect();
  function check(condition, message) { if (!condition) errors.push(width + ': ' + message); }
- const author = box.querySelector('.forum-post-author').getBoundingClientRect(), meta = box.querySelector('.forum-post-meta').getBoundingClientRect();
- if (width > 480) check(meta.top < author.bottom && meta.left >= author.right - 1, 'post metadata beside author');
- else check(meta.top >= author.bottom - 1, 'post metadata wraps on narrow column');
+ const author = box.querySelector('.forum-post-sidebar').getBoundingClientRect(), meta = box.querySelector('.forum-post-meta').getBoundingClientRect(), body = box.querySelector('.forum-post-content').getBoundingClientRect();
+ check(meta.bottom <= author.top + 1, 'metadata above post');
+ if (width > 480) check(Math.abs(author.top - body.top) < 2 && author.right <= body.left + 1 && body.width > author.width * 2, 'profile left of message');
+ else check(author.bottom <= body.top + 1, 'profile above message on narrow column');
  check(post.getBoundingClientRect().width === 48 && image.getBoundingClientRect().width <= 48, 'avatar size');
  check(box.scrollWidth <= box.clientWidth + 1, 'horizontal overflow');
- check(box.querySelector('.forum-post-body img').getBoundingClientRect().width <= width, 'media overflow');
+ check(box.querySelector('.forum-post-body img').getBoundingClientRect().width <= body.width, 'media overflow');
  check((getComputedStyle(stat).display === 'none') === (width <= 480), 'stats adapt to container');
  check((getComputedStyle(inline).display !== 'none') === (width <= 480), 'inline stats adapt to container');
  check(Math.abs(title.top - actions.top) < 25, 'title and options stay together');

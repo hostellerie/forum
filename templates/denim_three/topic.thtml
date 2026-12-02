@@ -4,20 +4,24 @@
 
 <div class="uk-card uk-card-default uk-card-body uk-margin-bottom glforum-panel-topic-container{csscode}">
     <div class="forum-post-header">
-        {user_information}
         <div class="forum-post-meta">
             <div class="forum-post-date"><span uk-icon="icon: comment"></span> {posted_date}{preview_topic_subject} {read_msg} {topiclocked_icon}<a id="{topic_post_id}"></a></div>
             {!if mod_functions}<details class="forum-post-moderation"><summary aria-label="{$LANG_GF95[moderate]}" title="{$LANG_GF95[moderate]}"><span aria-hidden="true">&#9881;</span></summary>{mod_functions}</details>{!endif}
         </div>
     </div>
-    <div class="forum-post-body glforum-post-link glforum-panel-topic">
-        {topic_comment}
-        {post_signature}
-    </div>
-    <div class="forum-post-actions">
-        {!if likes_control}{likes_control}{!endif}
-        {edittopic_link}
-        {quotetopic_link}
+    <div class="forum-post-grid">
+        <aside class="forum-post-sidebar">{user_information}</aside>
+        <div class="forum-post-content">
+            <div class="forum-post-body glforum-post-link glforum-panel-topic">
+                {topic_comment}
+                {post_signature}
+            </div>
+            <div class="forum-post-actions">
+                {!if likes_control}{likes_control}{!endif}
+                {edittopic_link}
+                {quotetopic_link}
+            </div>
+        </div>
     </div>
 </div>
 
@@ -35,9 +39,9 @@
     <div class="forum-post-author-copy">
         {user_name}
         <div class="forum-post-author-meta">{member_badge} {user_status} {mood_icon}</div>
-        <details class="forum-post-profile">
+        <details class="forum-post-profile" open>
             <summary>{$LANG_GF09[profile]}</summary>
-            <div>{user_level} {user_levelname} {regdate} {numposts} {location} {ip_address}</div>
+            <div class="forum-post-profile-data"><div>{user_level}</div><div>{user_levelname}</div><div>{regdate}</div><div>{numposts}</div><div>{location}</div><div>{ip_address}</div></div>
             <div class="forum-post-profile-links">{profile_link} {email_link} {website_link} {pm_link}</div>
         </details>
     </div>
