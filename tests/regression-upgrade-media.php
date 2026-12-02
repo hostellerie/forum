@@ -73,8 +73,19 @@ require_once $root . '/include/gf_format.php';
 $rendered = gf_formatTextBlock('[quote]hello[br]world[/quote]', 'text');
 check(strpos($rendered, '[br]') === false && strpos($rendered, '<br') !== false, 'Standalone BBCode break renders correctly');
 
+// Language files also initialize configuration choices supplied by Geeklog core.
+// Stub these constants for this standalone test; their values are not under test.
+foreach (array('TOPIC_ALL_OPTION', 'TOPIC_HOMEONLY_OPTION', 'TOPIC_SELECTED_OPTION',
+               'RECAPTCHA_NO_SUPPORT', 'RECAPTCHA_SUPPORT_V2', 'RECAPTCHA_SUPPORT_V2_INVISIBLE') as $constant) {
+    if (!defined($constant)) {
+        define($constant, $constant);
+    }
+}
+
 // Deleting the opening post removes the whole topic; deleting a reply does not.
 foreach (array('french_france_utf-8', 'french_canada_utf-8', 'english_utf-8', 'english') as $locale) {
+    $LANG_GF01 = array();
+    $LANG_GF02 = array();
     require $root . '/language/' . $locale . '.php';
     $reply = forum_deleteConfirmationMessage(false, 4, 'hello <world>');
     $topic = forum_deleteConfirmationMessage(true, 4, 'hello <world>');
