@@ -2,7 +2,8 @@
 
 * Current Maintainers: [Geeklog Community Members](https://github.com/Geeklog-Plugins/forum/graphs/contributors)
 * Original Author: Blaine Lang
-* Latest Release Supports: Geeklog v2.2.2 or higher, PHP 8.1 and MySQL 4.1 or higher
+* Forum 2.9.6 development: Geeklog 2.2.2 or later, PHP 5.6 or later (compatibility target, pending runtime validation). PHP 5.6 is end-of-life; use a supported PHP release whenever possible.
+* See [the compatibility plan](docs/compatibility-2.9.6.md) for release gates.
 
 ## Summary
 

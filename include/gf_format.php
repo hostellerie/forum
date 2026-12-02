@@ -593,8 +593,9 @@ function gf_formatTextBlock($str,$postmode='html',$mode='') {
     // Autotags shown as examples inside [code] must remain literal.
     $str = gf_escapeAutotagsInCodeBlocks($str);
 
-    // Replace autotags with random strings to prevent them from being parsed
+    // Protect autotags with collision-free markers, including on PHP 5.6.
     $markers = [];
+    $markerIndex = 0;
     $simpleTags = [
 		'[p]', '[/p]',
         '[b]', '[/b]',
@@ -626,7 +627,9 @@ function gf_formatTextBlock($str,$postmode='html',$mode='') {
                 continue;
             }
 
-            $replace = '___' . bin2hex(random_bytes(10)) . '___';
+            do {
+                $replace = '___GLAUTOTAG_' . $markerIndex++ . '_' . md5($match[0]) . '___';
+            } while (strpos($str, $replace) !== false);
             $markers[] = ['search' => $match[0], 'replace' => $replace];
             $str = str_replace($match[0], $replace, $str);
         }
