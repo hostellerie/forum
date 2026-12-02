@@ -139,6 +139,7 @@ $report->set_var('LANG_select2', $LANG_GF02['msg176']);
 $report->set_var('LANG_Parent',  $LANG_GF02['msg178']);
 $report->set_var('LANG_Author',  $LANG_GF01['AUTHOR']);
 $report->set_var('LANG_Subject', $LANG_GF01['SUBJECT']);
+$report->set_var('LANG_Date', $LANG_GF01['DATE']);
 $report->set_var('LANG_Views',   $LANG_GF01['VIEWS']);
 $report->set_var('LANG_Replies', $LANG_GF01['REPLIES']);
 $report->set_var('LANG_Actions', $LANG_GF01['ACTIONS']);
@@ -201,6 +202,8 @@ if ($nrows > 0) {
 		$report->set_var('topicURL', forum_buildForumPostURL($A['id']));
         $report->set_var('csscode', $csscode);
         $report->set_var('subject', $A['subject']);
+        $postDate = COM_getUserDateTimeFormat((int) $A['date']);
+        $report->set_var('post_date', $postDate[0]);
         $report->set_var('siteurl', $_CONF['site_url']);
         $report->set_var('forum', $A['forum']);
         $report->set_var('views', COM_numberFormat($A['views']));

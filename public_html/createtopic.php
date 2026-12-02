@@ -271,8 +271,7 @@ if (($submit == $LANG_GF01['SUBMIT']) && ($method == 'edit') && SEC_checkToken()
 				gf_chknotifications($id, $uid, true, true);
 			} else {
                 DB_query("UPDATE {$_TABLES['forum_topic']} SET lastupdated = $date WHERE id=$pid");
-                //Remove any lastviewed records in the log so that the new updated topic indicator will appear
-                DB_query("DELETE FROM {$_TABLES['forum_log']} WHERE topic='$pid' and time > 0");
+                // Keep last-read timestamps; the updated date determines unread state.
 				
 				// Check for any users subscribed notifications
 				gf_chknotifications($id, $uid, true);
@@ -426,8 +425,7 @@ if (($submit == $LANG_GF01['SUBMIT']) && (($uid == 1) || SEC_checkToken())) {
 				// Find the id of the last inserted topic
 				list($lastid) = DB_fetchArray(DB_query("SELECT max(id) FROM {$_TABLES['forum_topic']} "));
 				
-				// Make sure users know new reply for parent topic
-				DB_query("DELETE FROM {$_TABLES['forum_log']} WHERE topic='$id' and time > 0");
+				// Keep last-read timestamps so deleting spam can restore read state.
 				
 				// Check for any users subscribed notifications
 				gf_chknotifications($lastid, $uid);
@@ -1380,14 +1378,14 @@ function gf_chknotifications($topicid, $userid, $editFlag = false, $siteNotifica
 			if ($N['uid'] > 1 AND $N['uid'] != $userid AND forum_notificationsEnabled() ) {
 				
 				// if the topic_id is 0 for this record - user has subscribed to complete forum. Check if they have opted out of this forum topic.
-				if (DB_count($_TABLES['forum_watch'],array('uid','forum_id','topic_id'),array($N['uid'],$forumid,-$topicid)) == 0) {
+				if (DB_count($_TABLES['forum_watch'],array('uid','forum_id','topic_id'),array($N['uid'],$forumid,-$pid)) == 0) {
 				   
 					// Check if user does not want to receive multiple notifications for same topic and already has been notified
 					$userNotifyOnceOption = DB_getItem($_TABLES['forum_userprefs'],'notify_once',"uid='{$N['uid']}'");
 					
 					// Retrieve the log record for this user if it exists then check if user has viewed this topic yet
 					// The logtime value may be 0 which indicates the user has not yet viewed the topic
-					$lsql = DB_query("SELECT time FROM {$_TABLES['forum_log']} WHERE uid='{$N['uid']}' AND forum='$forumid' AND topic='$topicid'");
+					$lsql = DB_query("SELECT time FROM {$_TABLES['forum_log']} WHERE uid='{$N['uid']}' AND forum='$forumid' AND topic='$pid'");
 
 					if (DB_numRows($lsql) == 1) {
 						$nologRecord = false;
@@ -1397,7 +1395,7 @@ function gf_chknotifications($topicid, $userid, $editFlag = false, $siteNotifica
 						$logtime = 0;
 					}
 
-					if  ($userNotifyOnceOption == 0 OR ($userNotifyOnceOption == 1 AND ($nologRecord OR $logtime != 0)) ) {
+					if  ($userNotifyOnceOption == 0 OR ($userNotifyOnceOption == 1 AND ($nologRecord OR $logtime > 0)) ) {
 						$topicrec = DB_query("SELECT subject,name,forum FROM {$_TABLES['forum_topic']} WHERE id='$pid'");
 						$A = DB_fetchArray($topicrec);
 						$userrec = DB_query("SELECT username,email,language,status FROM {$_TABLES['users']} WHERE uid='{$N['uid']}'");
@@ -1490,7 +1488,11 @@ function gf_chknotifications($topicid, $userid, $editFlag = false, $siteNotifica
 							// Check and see if Site admin has enabled email notifications
 							if (forum_notificationsEnabled()) {
 								if ($nologRecord and $userNotifyOnceOption == 1 ) {
-									DB_query("INSERT INTO {$_TABLES['forum_log']} (uid,forum,topic,time) VALUES ('{$N['uid']}', '$forumid', '$topicid','0') ");
+									DB_query("INSERT INTO {$_TABLES['forum_log']} (uid,forum,topic,time) VALUES ('{$N['uid']}', '$forumid', '$pid','0') ");
+                                } elseif ($userNotifyOnceOption == 1 && $logtime > 0) {
+                                    // The negative timestamp means notified since the last visit,
+                                    // while preserving the actual last-read time in ABS(time).
+                                    DB_query("UPDATE {$_TABLES['forum_log']} SET time = -ABS(time) WHERE uid = {$N['uid']} AND topic = $pid AND time > 0");
 								}
 								if (($B['email'] != '')  AND COM_isEmail($B['email'])) {
 									COM_mail($B['email'], $mailSubject, $message, '' , true);

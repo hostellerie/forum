@@ -265,7 +265,7 @@ if ($op == 'newposts' AND !COM_isAnonUser()) {
     		JOIN {$_TABLES['forum_forums']} ff ON ft.forum = ff.forum_id 
     		LEFT JOIN {$_TABLES['forum_log']} fl ON fl.topic = ft.id AND fl.uid={$_USER['uid']}
 			WHERE ft.pid = 0  
-			AND ((ft.lastupdated > fl.time) OR ISNULL(fl.time)) 
+			AND ((ft.lastupdated > ABS(fl.time)) OR fl.time = 0 OR ISNULL(fl.time))
     		$grouplist $inforum";	
     
 	$result = DB_query($sql);
@@ -293,7 +293,7 @@ if ($op == 'newposts' AND !COM_isAnonUser()) {
     		JOIN {$_TABLES['forum_forums']} ff ON ft.forum = ff.forum_id 
     		LEFT JOIN {$_TABLES['forum_log']} fl ON fl.topic = ft.id AND fl.uid={$_USER['uid']}
 			WHERE ft.pid = 0  
-			AND ((ft.lastupdated > fl.time) OR ISNULL(fl.time)) 
+			AND ((ft.lastupdated > ABS(fl.time)) OR fl.time = 0 OR ISNULL(fl.time))
     		$grouplist $inforum";	
     
 	/* Un-comment if you want users to see new posts since last login only */
@@ -870,7 +870,11 @@ if (empty($forum)) {
                 }
                 if (!COM_isAnonUser()) {
                     // Determine if there are new topics since last visit for this user.
-                    if ($topicCount > DB_getItem($_TABLES['forum_log'], 'COUNT(*)', "uid='{$_USER['uid']}' AND forum='{$B['forum_id']}' AND time > 0")) {
+                    $readTopics = DB_query("SELECT COUNT(DISTINCT ft.id) FROM {$_TABLES['forum_topic']} ft
+                        JOIN {$_TABLES['forum_log']} fl ON fl.topic = ft.id AND fl.uid = {$_USER['uid']}
+                        WHERE ft.pid = 0 AND ft.forum = {$B['forum_id']} AND ABS(fl.time) >= ft.lastupdated AND fl.time != 0");
+                    list($readCount) = DB_fetchArray($readTopics);
+                    if ($topicCount > $readCount) {
                         $folderimg = "active_icon";
                     } else {
                         $folderimg = "quiet_icon";
@@ -1249,8 +1253,8 @@ if ($forum > 0) {
 		
         if (!COM_isAnonUser()) {
             // Determine if there are new topics since last visit for this user.
-            // If topic has been updated or is new - then the user will not have record for this parent topic in the log table
-            if (DB_getItem($_TABLES['forum_log'], 'COUNT(*)', "uid='{$_USER['uid']}' AND topic='{$record['id']}' AND time > 0") == 0) {
+            // A newer topic timestamp means unread; notification status is independent.
+            if (DB_getItem($_TABLES['forum_log'], 'COUNT(*)', "uid='{$_USER['uid']}' AND topic='{$record['id']}' AND time != 0 AND ABS(time) >= " . (int) $record['lastupdated']) == 0) {
                 if ($record['sticky'] == 1) {
                     $folderimg = "stickynew_icon";
                 } elseif ($record['locked'] == 1 || $categoryRecord['is_readonly']) {

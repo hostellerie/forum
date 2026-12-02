@@ -51,6 +51,7 @@
                     <th class="uk-table-expand">				
                         {LANG_Subject}
                     </th>
+                    <th class="uk-text-nowrap">{LANG_Date}</th>
                     <th class="uk-table-shrink uk-text-center">				
                         {LANG_Views}
                     </th>
@@ -66,6 +67,7 @@
                 <tr>
                     <td class="uk-text-center">{trash_link}</td>
                     <td class="uk-text-nowrap"></td>
+                    <td></td>
                     <td></td>
                     <td></td>
                     <td class="uk-text-nowrap"></td>
@@ -89,6 +91,7 @@
 	<td class="uk-text-center"><input type="checkbox" name="chk_record_delete[]" value="{id}"{xhtml}></td>
 	<td>{name}</td>
 	<td>{subject}</td>
+	<td>{post_date}</td>
 	<td class="uk-text-center">{views}</td>
 	<td class="uk-text-center">{replies}</td>
 	<td class="uk-text-center uk-text-nowrap">
@@ -103,7 +106,7 @@
 <!-- BEGIN no_records_message -->
 <tr>
 	<td></td>
-	<td colspan="5">{message}</td>
+	<td colspan="6">{message}</td>
 </tr>
 <!-- END no_records_message -->
 

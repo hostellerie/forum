@@ -1573,10 +1573,16 @@ function forum_deleteForumPost($id)
 		// Delete Likes for current message being deleted
 		LIKES_deleteActions(FORUM_PLUGIN_NAME, LIKES_TYPE_FORUM_POST, $id);
 
-		// Remove any lastviewed records in the log so that the new updated topic indicator will appear
-		DB_query("DELETE FROM {$_TABLES['forum_log']} WHERE topic = $pid");
-
-		gf_updateLastPost($forum, $pid);
+        // Remove read state only when the entire topic is removed.
+        if ($parentTopic) {
+            DB_query("DELETE FROM {$_TABLES['forum_log']} WHERE topic = $pid");
+        }
+        gf_updateLastPost($forum, $pid);
+        if (!$parentTopic) {
+            // A deleted spam reply may have been the only unread event.
+            $lastUpdated = (int) DB_getItem($_TABLES['forum_topic'], 'lastupdated', "id = $pid");
+            DB_query("UPDATE {$_TABLES['forum_log']} SET time = ABS(time) WHERE topic = $pid AND time < 0 AND ABS(time) >= $lastUpdated");
+        }
 
 		COM_rdfUpToDateCheck('forum'); // forum rss feeds update
 		// Remove new block and centerblock cached items

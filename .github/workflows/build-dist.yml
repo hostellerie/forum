@@ -37,6 +37,7 @@ jobs:
         run: |
           php tests/regression-upgrade-media.php
           php tests/regression-upgrade-orphans.php
+          php tests/regression-read-state.php
   build-dist:
     needs: php-lint
     runs-on: ubuntu-latest

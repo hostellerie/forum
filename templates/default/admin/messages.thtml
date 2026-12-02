@@ -20,7 +20,8 @@
     <tr>
         <td class="pluginCellTitle" style="width:1%; white-space:nowrap;">{trash_link}</td>
         <td class="pluginCellTitle" style="width:20%; white-space:nowrap;">{LANG_Author}</td>
-        <td class="pluginCellTitle" style="width:39%; white-space:nowrap;">{LANG_Subject}</td>
+        <td class="pluginCellTitle" style="width:24%; white-space:nowrap;">{LANG_Subject}</td>
+        <td class="pluginCellTitle" style="width:15%;">{LANG_Date}</td>
         <td class="pluginCellTitle aligncenter" style="width:10%; white-space:nowrap;">{LANG_Views}</td>
         <td class="pluginCellTitle aligncenter" style="width:10%; white-space:nowrap;">{LANG_Replies}</td>
         <td class="pluginCellTitle aligncenter" style="width:20%; white-space:nowrap;">{LANG_Actions}</td>
@@ -41,6 +42,7 @@
 	<td><input type="checkbox" name="chk_record_delete[]" value="{id}"{xhtml}></td>
 	<td>{name}</td>
 	<td>{subject}</td>
+	<td>{post_date}</td>
 	<td class="aligncenter">{views}</td>
 	<td class="aligncenter">{replies}</td>
 	<td class="aligncenter"><a href="{phpself}?op=delrecord&amp;id={id}&amp;{gltoken_name}={gltoken}" onclick='return confirm("{LANG_DELCONFIRM}");'>{LANG_Delete}</a>&nbsp;|&nbsp;<a href="{topicURL}">{LANG_Moderate}</a></td>
@@ -50,7 +52,7 @@
 <!-- BEGIN no_records_message -->
 <tr>
 	<td></td>
-	<td colspan="5">{message}</td>
+	<td colspan="6">{message}</td>
 </tr>
 <!-- END no_records_message -->
 
