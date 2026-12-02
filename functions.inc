@@ -2084,38 +2084,51 @@ function plugin_getheadercode_forum()
     $requestPath = parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH);
     $requestPath = is_string($requestPath) ? strtolower(trim($requestPath, '/')) : '';
 
-    // Register posting assets while Geeklog is still assembling the document
-    // head. This keeps the editor independent from the active theme.
-    if ($requestPath === 'forum/createtopic.php') {
+    // Match installations at the root and in a subdirectory.
+    if (preg_match('~(?:^|/)forum/createtopic\.php$~', $requestPath)) {
+        forum_registerPostingAssets();
+    }
+}
+
+function forum_registerPostingAssets()
+{
+    global $_CONF, $_SCRIPTS, $_PLUGINS;
+    if (!is_object($_SCRIPTS)) {
+        return;
+    }
+    $_SCRIPTS->setJavaScriptFile(
+        'forum_creattopic',
+        CTL_plugin_themeFindFile('forum', 'javascript', 'createtopic.js')
+    );
+    $editorFile = $_CONF['path_html'] . 'forum/javascript/forum-editor.js';
+    $editorUrl = $_CONF['site_url'] . '/forum/javascript/forum-editor.js';
+    if (is_file($editorFile)) {
+        $editorUrl .= '?v=' . filemtime($editorFile);
+    }
+    $_SCRIPTS->setJavaScriptFile('forum_visual_editor', $editorUrl);
+    $_SCRIPTS->setCSSFile(
+        'forum_visual_editor',
+        $_CONF['site_url'] . '/forum/forum-editor.css'
+    );
+
+    if (in_array('mediagallery', $_PLUGINS, true)) {
+        $mediaPickerJs = '/mediagallery/js/media-picker.js';
+        $mediaPickerCss = '/mediagallery/media-picker.css';
+        if (function_exists('MG_assetUrl180')) {
+            $mediaPickerJs = MG_assetUrl180($mediaPickerJs);
+            $mediaPickerCss = MG_assetUrl180($mediaPickerCss);
+        } else {
+            $mediaPickerJs = $_CONF['site_url'] . $mediaPickerJs;
+            $mediaPickerCss = $_CONF['site_url'] . $mediaPickerCss;
+        }
         $_SCRIPTS->setJavaScriptFile(
-            'forum_creattopic',
-            CTL_plugin_themeFindFile('forum', 'javascript', 'createtopic.js')
-        );
-        $_SCRIPTS->setJavaScriptFile(
-            'forum_visual_editor',
-            $_CONF['site_url'] . '/forum/javascript/forum-editor.js'
+            'mediagallery-media-picker',
+            $mediaPickerJs
         );
         $_SCRIPTS->setCSSFile(
-            'forum_visual_editor',
-            $_CONF['site_url'] . '/forum/forum-editor.css'
+            'mediagallery-media-picker',
+            $mediaPickerCss
         );
-
-        if (in_array('mediagallery', $_PLUGINS, true)) {
-            $mediaPickerJs = '/mediagallery/js/media-picker.js';
-            $mediaPickerCss = '/mediagallery/media-picker.css';
-            if (function_exists('MG_assetUrl180')) {
-                $mediaPickerJs = MG_assetUrl180($mediaPickerJs);
-                $mediaPickerCss = MG_assetUrl180($mediaPickerCss);
-            }
-            $_SCRIPTS->setJavaScriptFile(
-                'mediagallery-media-picker',
-                $mediaPickerJs
-            );
-            $_SCRIPTS->setCSSFile(
-                'mediagallery-media-picker',
-                $mediaPickerCss
-            );
-        }
     }
 }
 
