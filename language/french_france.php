@@ -399,11 +399,11 @@ $LANG_GF02 = array(
 );
 $LANG_GF02['adminconfirmation']   = 'Administrator Confirmation';
 $LANG_GF02['num_forumposts']   = '%s Forum Post(s)';
-$LANG_GF02['gl_topics_desc']   = '<em>Important:</em> These are Geeklog Topics (which you have Edit access for) which can be assigned to the root parent forum topic post (which then applies to the entire fourm topic) or the Forum, or Category itself. If Geeklog Topics are assigned to the Category or Forum they will then be inherited by and items below it (unless that item is assigned to another Geeklog Topic).<br' . XHTML . '><br' . XHTML . '>Since Blocks (and their positions) are assigned to Geeklog Topics this allows you to select the Geeklog Topic you want and then have these Blocks display for the forum topic. This also allows the blocks postion "Forum Show Topic" to be used more effectively.<br' . XHTML . '><br' . XHTML . '>The Geeklog Topic assignment(s) for forum topics does not affect the permissions of the forum (like it does with articles). If the visitor has access to view the forum post but not the topic assigned to it then "All Topics" is assumed. If no Geeklog Topics are assigned to the forum topic then the default "All Topics" is assumed.';
-$LANG_GF02['gl_topics_inherit_category'] = '%s (inherited from Category)';
-$LANG_GF02['gl_topics_inherit_forum'] = '%s (inherited from Forum)';
-$LANG_GF02['gl_topics_inherit_config'] = '%s (inherited from Config)';
-$LANG_GF02['gl_topics_assigned']   = 'Geeklog Topic Assigned:';
+$LANG_GF02['gl_topics_desc'] = '<em>Important :</em> Vous pouvez associer les catégories Geeklog pour lesquelles vous disposez de droits de modification au premier message d\'une discussion du forum (l\'affectation s\'applique alors à toute la discussion), à un forum ou à une catégorie du forum. Les catégories Geeklog associées à une catégorie du forum ou à un forum sont héritées par les éléments qu\'ils contiennent, sauf si une autre catégorie Geeklog leur est attribuée.<br' . XHTML . '><br' . XHTML . '>Les blocs et leurs emplacements étant associés aux catégories Geeklog, vous pouvez choisir les blocs qui s\'afficheront dans les discussions du forum. Cela permet également de mieux utiliser l\'emplacement de blocs « Forum Show Topic » (affichage d\'une discussion).<br' . XHTML . '><br' . XHTML . '>Contrairement aux articles, l\'affectation de catégories Geeklog aux discussions ne modifie pas les droits d\'accès au forum. Si un visiteur peut lire un message du forum sans avoir accès à la catégorie Geeklog associée, l\'option « Toutes les catégories » s\'applique. Cette option s\'applique aussi par défaut lorsqu\'aucune catégorie Geeklog n\'est associée à la discussion.';
+$LANG_GF02['gl_topics_inherit_category'] = '%s (hérité de la catégorie du forum)';
+$LANG_GF02['gl_topics_inherit_forum'] = '%s (hérité du forum)';
+$LANG_GF02['gl_topics_inherit_config'] = '%s (hérité de la configuration)';
+$LANG_GF02['gl_topics_assigned'] = 'Catégorie Geeklog associée :';
 $LANG_GF02['gl_printed_subject']   = 'Forum Subject: %s';
 
 $LANG_GF03 = array(
