@@ -50,7 +50,8 @@ require_once $CONF_FORUM['path_include'] . 'forum_editor.php';
 // the existing validation, spam checks and persistence logic run.
 forum_editor_preparePost();
 
-// Posting assets are registered by plugin_getheadercode_forum() while the document head is assembled.
+// Register explicitly before rendering; the header hook alone may run too late.
+forum_registerPostingAssets();
 
 
 // Pass thru filter any get or post variables to only allow numeric values and remove any hostile data
