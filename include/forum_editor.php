@@ -275,7 +275,8 @@ function forum_editor_nodeToBBCode($node)
         case 'p':
         case 'div':
             // An unmarked BR alone in an empty block is a browser caret placeholder.
-            if (trim($content) === '[br]' && $node->getElementsByTagName('br')->length === 1\n                && !$node->getElementsByTagName('br')->item(0)->hasAttribute('data-forum-soft-break')) {
+            if (trim($content) === '[br]' && $node->getElementsByTagName('br')->length === 1
+                && !$node->getElementsByTagName('br')->item(0)->hasAttribute('data-forum-soft-break')) {
                 return '';
             }
             return trim($content) === '' ? '' : '[p]' . trim($content) . '[/p]';
