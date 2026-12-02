@@ -69,6 +69,9 @@ function forum_config_defaults()
     $CONF_FORUM['show_whatsnew'] = true;
     $CONF_FORUM['whatsnew_interval'] = 28 * 24 * 60 * 60;
 
+    // -1 inherits the existing posting interval; 0 disables it for members.
+    $CONF_FORUM['post_speedlimit_member'] = -1;
+
     // How many users to show on one page in the memberlist results
     $CONF_FORUM['show_members_perpage'] = 20;
 
@@ -144,6 +147,7 @@ function forum_config_schema()
         'show_newposts_perpage' => array('text', 'New posts per page', 'Nouveaux messages par page'),
         'show_whatsnew' => array('select', 'Show Forum in What’s New', 'Afficher le forum dans les nouveautés'),
         'whatsnew_interval' => array('text', 'What’s New interval (seconds)', 'Période des nouveautés (secondes)'),
+        'post_speedlimit_member' => array('text', 'Member posting interval (seconds; -1 = inherit, 0 = disabled)', 'Délai de publication des membres (secondes ; -1 = héritage, 0 = désactivé)'),
         'show_members_perpage' => array('text', 'Members per page', 'Membres par page'),
         'show_memberslist_anonymous' => array('select', 'Allow guests to view member list', 'Autoriser les visiteurs à voir les membres'),
         'show_anonymous_posts' => array('select', 'Show anonymous posts by default', 'Afficher les messages anonymes par défaut'),
@@ -244,5 +248,36 @@ function forum_config_addLabels($language)
             $label = iconv('UTF-8', $charset . '//TRANSLIT', $label);
         }
         $LANG_confignames['forum'][$key] = $label;
+    }
+}
+
+/** Return the interval, core speed-limit bucket and identity for a new post. */
+function forum_postSpeedLimit($uid)
+{
+    global $CONF_FORUM;
+    $guestInterval = max(0, (int) $CONF_FORUM['post_speedlimit']);
+    if ((int) $uid <= 1) {
+        return array($guestInterval, 'forum', '');
+    }
+    $memberInterval = isset($CONF_FORUM['post_speedlimit_member']) && is_numeric($CONF_FORUM['post_speedlimit_member'])
+        ? (int) $CONF_FORUM['post_speedlimit_member'] : -1;
+    return array($memberInterval < 0 ? $guestInterval : $memberInterval, 'forum-member', 'uid:' . (int) $uid);
+}
+
+function forum_checkPostSpeedLimit($uid)
+{
+    list($interval, $type, $property) = forum_postSpeedLimit($uid);
+    if ($interval <= 0) {
+        return 0;
+    }
+    COM_clearSpeedlimit($interval, $type);
+    return COM_checkSpeedlimit($type, 1, $property);
+}
+
+function forum_updatePostSpeedLimit($uid)
+{
+    list($interval, $type, $property) = forum_postSpeedLimit($uid);
+    if ($interval > 0) {
+        COM_updateSpeedlimit($type, $property);
     }
 }

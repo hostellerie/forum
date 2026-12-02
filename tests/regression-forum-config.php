@@ -35,3 +35,23 @@ verify(isset(config::$rows['profile']) && isset(config::$rows['grouptags']) && a
 forum_config_addLabels('french_france_utf-8');
 verify(isset($LANG_confignames['forum']['show_whatsnew']) && $LANG_tab['forum']['tab_advanced'] === 'Paramètres avancés', 'French settings labels');
 unlink($legacy);
+
+$CONF_FORUM = array('post_speedlimit'=>60);
+verify(forum_postSpeedLimit(1) === array(60,'forum',''), 'Guest interval uses existing IP bucket');
+verify(forum_postSpeedLimit(7) === array(60,'forum-member','uid:7'), 'Member inherits interval in separate account bucket');
+$CONF_FORUM['post_speedlimit_member'] = 10;
+verify(forum_postSpeedLimit(7) === array(10,'forum-member','uid:7') && forum_postSpeedLimit(8)[2] === 'uid:8', 'Distinct account identities and member interval');
+$calls = array();
+function COM_clearSpeedlimit($interval,$type) { $GLOBALS['calls'][] = array('clear',$interval,$type); }
+function COM_checkSpeedlimit($type,$max,$property) { $GLOBALS['calls'][] = array('check',$type,$max,$property); return 3; }
+function COM_updateSpeedlimit($type,$property) { $GLOBALS['calls'][] = array('update',$type,$property); }
+verify(forum_checkPostSpeedLimit(7) === 3, 'Member speed check returns core result');
+forum_updatePostSpeedLimit(7);
+verify($calls === array(array('clear',10,'forum-member'),array('check','forum-member',1,'uid:7'),array('update','forum-member','uid:7')), 'Check and write use same account bucket');
+$CONF_FORUM['post_speedlimit_member'] = 0;
+$calls = array();
+verify(forum_checkPostSpeedLimit(7) === 0, 'Zero disables member throttling');
+forum_updatePostSpeedLimit(7);
+verify(empty($calls) && forum_postSpeedLimit(1)[0] === 60, 'Disabled members do not change guest limit or write records');
+$controller = file_get_contents(dirname(__DIR__).'/public_html/createtopic.php');
+verify(strpos($controller, 'if ($isNewPost && (empty($submit) || $newPostTokenValid))') !== false && substr_count($controller,'forum_updatePostSpeedLimit($uid)') === 2, 'Both new topic and reply enforce interval at submission and record successful post');

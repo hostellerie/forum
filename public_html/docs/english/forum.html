@@ -135,7 +135,12 @@
 <tr class="r2">
   <td><a name="desc_post_speedlimit">post_speedlimit</a></td>
   <td>60</td>
-  <td>Minimum delay between posts in seconds. This helps prevent Denial of Service (DoS) attacks.</td>
+  <td>Minimum delay between guest posts in seconds, also inherited by members by default. This helps prevent Denial of Service (DoS) attacks.</td>
+</tr>
+<tr>
+  <td><a name="desc_post_speedlimit_member">post_speedlimit_member</a></td>
+  <td>-1</td>
+  <td>Member posting interval in seconds (Advanced settings). -1 inherits the guest interval; 0 disables the member interval. Members are tracked by account, guests by IP address. Applies to new topics and replies, not edits.</td>
 </tr>
 <tr>
   <td><a name="desc_allowed_editwindow">allowed_editwindow</a></td>

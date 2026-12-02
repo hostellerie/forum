@@ -268,7 +268,8 @@ function gf_updateSystem() {
     // Already registered 2.9.6 development snapshots have the same version
     // number. Opening Forum administration completes the missing migration.
     if (version_compare(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'forum'"), '2.9.6', '>=')
-        && !DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('profile', 'forum'))) {
+        && (!DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('profile', 'forum'))
+            || !DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('post_speedlimit_member', 'forum')))) {
         require_once $_CONF['path'] . 'plugins/forum/include/forum_config.php';
         forum_config_register();
     }

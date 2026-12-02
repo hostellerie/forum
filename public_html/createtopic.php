@@ -169,21 +169,23 @@ if ($submit == $LANG_GF01['CANCEL']) {
 	COM_redirect($url);
 }
 
-// Check Speed Limit for New Topics and New Replies
-if (empty($submit) && ($method == 'newtopic' || $method == 'postreply')) {
-	COM_clearSpeedlimit($CONF_FORUM['post_speedlimit'], 'forum');
-	$last = COM_checkSpeedlimit('forum');
-	if ($last > 0) {
-		$message = sprintf($LANG_GF01['SPEEDLIMIT'], $last, $CONF_FORUM['post_speedlimit']);
-		// $display .= alertMessage($message, $LANG_GF02['msg180']);
-		if ($method == 'newtopic') {
-			$link = "{$_CONF['site_url']}/forum/index.php?forum=$forum";
-		} else {
-			$link = "{$_CONF['site_url']}/forum/viewtopic.php?showtopic=$pid";
-		}
-		COM_setSystemMessage($message, $LANG_GF02['msg180']);
-		COM_redirect($link);
-	}
+// Check new topics and replies both when opening the editor and at submission.
+$isNewPost = ($method == 'newtopic' || $method == 'postreply');
+$newPostSubmit = $isNewPost && ($submit == $LANG_GF01['SUBMIT']);
+$newPostTokenValid = $newPostSubmit && (($uid == 1) || SEC_checkToken());
+if ($isNewPost && (empty($submit) || $newPostTokenValid)) {
+    $last = forum_checkPostSpeedLimit($uid);
+    if ($last > 0) {
+        list($interval) = forum_postSpeedLimit($uid);
+        $message = sprintf($LANG_GF01['SPEEDLIMIT'], $last, $interval);
+        if ($method == 'newtopic') {
+            $link = "{$_CONF['site_url']}/forum/index.php?forum=$forum";
+        } else {
+            $link = "{$_CONF['site_url']}/forum/viewtopic.php?showtopic=$pid";
+        }
+        COM_setSystemMessage($message, $LANG_GF02['msg180']);
+        COM_redirect($link);
+    }
 }
 
 // Update EDITED TOPIC
@@ -302,7 +304,7 @@ if (($submit == $LANG_GF01['SUBMIT']) && ($method == 'edit') && SEC_checkToken()
 }
 
 // ADD TOPIC
-if (($submit == $LANG_GF01['SUBMIT']) && (($uid == 1) || SEC_checkToken())) {
+if ($newPostTokenValid) {
     $captchaMsg = '';
     $date = time();
     $REMOTE_ADDR = $_SERVER['REMOTE_ADDR'];
@@ -376,7 +378,7 @@ if (($submit == $LANG_GF01['SUBMIT']) && (($uid == 1) || SEC_checkToken())) {
 				// NOTIFY - Checkbox variable in form set to "on" when checked and they have not already subscribed to forum
 				gf_setnotification($notify, $forum, $lastid, $uid);
 
-				COM_updateSpeedlimit ('forum');
+				forum_updatePostSpeedLimit($uid);
 
 				// Insert a new log record for all logged in users that posted so it does not appear as new
 				if ($uid != '1') {
@@ -445,7 +447,7 @@ if (($submit == $LANG_GF01['SUBMIT']) && (($uid == 1) || SEC_checkToken())) {
 				//NOTIFY - Checkbox variable in form set to "on" when checked and they don't already have subscribed to forum or topic
 				gf_setnotification($notify, $forum, $id, $uid);
 				
-				COM_updateSpeedlimit ('forum');
+				forum_updatePostSpeedLimit($uid);
 				$url = html_entity_decode(forum_buildForumPostURL($lastid));
 				COM_redirect($url);
             } else {
