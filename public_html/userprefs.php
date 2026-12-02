@@ -75,6 +75,12 @@ if (isset($_POST['submit']) && SEC_checkToken()) {
 	$xmembersperpage = $xmembersperpage > 9 ? $xmembersperpage	: 10;
 	$xsearchperpage = $xsearchperpage > 9 	? $xsearchperpage	: 10;
 
+    // Do not overwrite saved notification preferences when the controls are hidden.
+    $notificationSettings = '';
+    if (forum_notificationsEnabled()) {
+        $notificationSettings = "enablenotify='$xalwaysnotify', alwaysnotify='$xalwaysnotify', notify_once='$xnotifyonce',";
+    }
+
     DB_query("UPDATE {$_TABLES['forum_userprefs']} SET
         topicsperpage='$xtopicsperpage',
         postsperpage='$xpostsperpage',
@@ -83,10 +89,8 @@ if (isset($_POST['submit']) && SEC_checkToken()) {
         popularlimit='$xpopularlimit',
         searchlines='$xsearchperpage',
         membersperpage='$xmembersperpage',
-        enablenotify='$xalwaysnotify',
+        $notificationSettings
         viewanonposts='$xviewanonposts',
-        alwaysnotify='$xalwaysnotify',
-        notify_once='$xnotifyonce',
         showiframe='$xshowiframe'
      WHERE uid='{$_USER['uid']}'");
 
@@ -164,6 +168,7 @@ if (!isset($_POST['$submit'])) {
     $usersettings->set_var ('viewanonposts', $A['viewanonposts']);
     $usersettings->set_var ('viewanonposts_yes', $viewanonposts_yes);
     $usersettings->set_var ('viewanonposts_no', $viewanonposts_no);
+    $usersettings->set_var ('notifications_enabled', forum_notificationsEnabled());
     $usersettings->set_var ('enablenotify', $A['enablenotify']);
     $usersettings->set_var ('emailnotify_yes', $emailnotify_yes);
     $usersettings->set_var ('emailnotify_no', $emailnotify_no);

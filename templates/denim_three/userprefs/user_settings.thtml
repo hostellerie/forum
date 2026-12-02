@@ -61,6 +61,7 @@
 					<input class="uk-radio" type="radio" name="xviewanonposts" id="xviewanonposts_no" value="0" {viewanonposts_no}{xhtml}><label for="xviewanonposts_no">{$LANG_GF01[NO]}</label>
 				</div>
 			</div>
+{!if notifications_enabled}
 			<div class="uk-margin">
 				<label class="uk-form-label" for="form-up-an" data-uk-tooltip title="{$LANG_GF92[alwaysndscp]}">{$LANG_GF92[alwaysn]}</label>
 				<div class="uk-form-controls uk-form-controls-text">
@@ -75,6 +76,7 @@
 					<input class="uk-radio" type="radio" name="xnotifyonce" id="xnotifyonce_no" value="0" {notifyonce_no}{xhtml}><label for="xnotifyonce_no">{$LANG_GF01[NO]}</label>
 				</div>
 			</div>
+{!endif}
 			<div class="uk-margin">
 				<label class="uk-form-label" for="form-up-sif" data-uk-tooltip title="{$LANG_GF92[showiframedscp]}">{$LANG_GF92[showiframe]}</label>
 				<div class="uk-form-controls uk-form-controls-text">

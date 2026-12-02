@@ -102,6 +102,7 @@
         </table>
     </td>
     </tr>
+{!if notifications_enabled}
     <tr>
     <td class="pluginCellSubTitle">{$LANG_GF92[alwaysn]}</td>
     <td class="pluginCellText pluginCellFill">
@@ -126,6 +127,7 @@
         </table>
     </td>
     </tr>
+{!endif}
     <tr>
     <td class="pluginCellSubTitle">{$LANG_GF92[showiframe]}</td>
     <td class="pluginCellText pluginCellFill">

@@ -359,8 +359,8 @@ if (!$onlytopic) {
         $topicnavbar->parse ('nexttopic_link', 'nexttopic_link');
     }
 
-    // Enable TOPIC NOTIFY IF THE USER IS A MEMBER
-    if (!COM_isAnonUser()) {
+    // Enable topic notifications only when allowed by site configuration.
+    if (forum_notificationsEnabled() && !COM_isAnonUser()) {
         $forumid = $viewtopic['forum'];
 
         /* Check for a un-subscribe record */

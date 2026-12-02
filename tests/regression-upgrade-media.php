@@ -24,8 +24,10 @@ $_TABLES = array('plugins' => 'plugins');
 $installed = '2.9.5';
 $fail = false;
 $migrationFailure = false;
-function DB_getItem($table, $field, $where) { return $GLOBALS['installed']; }
+$dbCalls = 0;
+function DB_getItem($table, $field, $where) { $GLOBALS['dbCalls']++; return $GLOBALS['installed']; }
 function DB_query($sql) {
+    $GLOBALS['dbCalls']++;
     if (!$GLOBALS['fail']) { $GLOBALS['installed'] = '2.9.6'; }
 }
 function DB_error() { return $GLOBALS['fail']; }
@@ -97,3 +99,42 @@ foreach (array('french_france_utf-8', 'french_canada_utf-8', 'english_utf-8', 'e
 }
 unset($LANG_GF02['delete_reply_confirm']);
 check(strpos(forum_deleteConfirmationMessage(false, 4, 'hello'), '#4: hello') !== false, 'Older translation fallback');
+
+// Load the notification functions without executing the page controller.
+$functionsSource = file_get_contents($root . '/functions.inc');
+$start = strpos($functionsSource, 'function forum_notificationsEnabled()');
+$end = strpos($functionsSource, "\n}", $start);
+eval(substr($functionsSource, $start, $end - $start + 2));
+$notificationSource = file_get_contents($root . '/public_html/createtopic.php');
+$start = strpos($notificationSource, 'function gf_setnotification(');
+$end = strrpos($notificationSource, '?>');
+eval(substr($notificationSource, $start, $end - $start));
+
+foreach (array(false, 0, '0', null, 'false') as $disabled) {
+    $CONF_FORUM['allow_notification'] = $disabled;
+    check(!forum_notificationsEnabled(), 'Disabled notification setting');
+    $dbCalls = 0;
+    $_CONF['notification'] = array();
+    gf_setnotification(1, 1, 4, 2);
+    gf_setnotification('', 1, 4, 2);
+    gf_chknotifications(4, 2);
+    gf_chknotifications(4, 2, true, true);
+    check($dbCalls === 0, 'Disabled subscriptions and notifications perform no database query');
+}
+foreach (array(true, 1, '1') as $enabled) {
+    $CONF_FORUM['allow_notification'] = $enabled;
+    check(forum_notificationsEnabled(), 'Enabled notification setting');
+}
+unset($CONF_FORUM['allow_notification']);
+check(!forum_notificationsEnabled(), 'Missing notification setting is disabled');
+
+// Verify each shipped settings template hides notification controls together.
+foreach (array('default', 'denim', 'denim_three') as $theme) {
+    $template = file_get_contents($root . '/templates/' . $theme . '/userprefs/user_settings.thtml');
+    $start = strpos($template, '{!if notifications_enabled}');
+    $end = strpos($template, '{!endif}', $start);
+    check($start !== false && $end !== false &&
+        strpos($template, 'name="xalwaysnotify"') > $start &&
+        strpos($template, 'name="xnotifyonce"') < $end &&
+        strpos($template, 'name="xshowiframe"') > $end, $theme . ' notification preferences hidden independently');
+}

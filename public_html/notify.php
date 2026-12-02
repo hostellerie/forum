@@ -47,6 +47,19 @@ if (isset($forumNotifyMode) && $forumNotifyMode == 'admin') {
 	}
 }
 
+// Public subscription management is unavailable while notifications are disabled.
+if (!forum_notificationsEnabled() && !$isAdminUser) {
+    COM_redirect($_CONF['site_url'] . '/forum/index.php');
+    exit;
+}
+
+// Administrators may inspect or remove existing subscriptions, but not create them.
+if (!forum_notificationsEnabled() && isset($_REQUEST['submit']) &&
+    in_array($_REQUEST['submit'], array('save', 'delete2'), true)) {
+    COM_redirect($_CONF['site_admin_url'] . '/plugins/forum/notify.php');
+    exit;
+}
+
 require_once $CONF_FORUM['path_include'] . 'gf_format.php';
 
 // Pass thru filter any get or post variables to only allow numeric values and remove any hostile data

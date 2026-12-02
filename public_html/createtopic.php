@@ -512,14 +512,16 @@ if ($method == 'edit') {
     }
     // Moderator or logged-in User is editing their topic post
     if (!COM_isAnonUser() AND $editAllowed) {
-        // Check to see if user has this topic or complete forum is selected for notifications
-        $fields1 = array( 'topic_id','uid' );
-        $values1 = array( $id,$edittopic['uid'] );
-        $fields2 = array( 'topic_id','forum_id','uid' );
-        $values2 = array( 0,$edittopic['forum'],$edittopic['uid']);
-        // Check if there are any notification records for the topic or the forum - topic_id = 0
-        if ((DB_count($_TABLES['forum_watch'],$fields1,$values1) > 0) OR (DB_count($_TABLES['forum_watch'],$fields2,$values2) > 0)) {
-            $notify_val= 'checked="checked"';
+        if (forum_notificationsEnabled()) {
+            // Check to see if user has this topic or complete forum is selected for notifications
+            $fields1 = array( 'topic_id','uid' );
+            $values1 = array( $id,$edittopic['uid'] );
+            $fields2 = array( 'topic_id','forum_id','uid' );
+            $values2 = array( 0,$edittopic['forum'],$edittopic['uid']);
+            // Check if there are any notification records for the topic or the forum - topic_id = 0
+            if ((DB_count($_TABLES['forum_watch'],$fields1,$values1) > 0) OR (DB_count($_TABLES['forum_watch'],$fields2,$values2) > 0)) {
+                $notify_val= 'checked="checked"';
+            }
         }
     } else {
         //$display .= alertMessage($LANG_GF02['msg72'],$LANG_GF02['msg191']);
@@ -954,7 +956,7 @@ if ($editorDisplay) {
     }
 
     // if this is the first time showing the new submission form - then check if notify option should be on
-	if ($submit != $LANG_GF01['PREVIEW']) {
+	if (forum_notificationsEnabled() && $submit != $LANG_GF01['PREVIEW']) {
         if (!$isParent) {
             $notifyTopicid = $pid;
         } else {
@@ -991,7 +993,7 @@ if ($editorDisplay) {
     $notify_prompt = '';
     if ($editmoderator) {
 		// Only show notifications for new or edit of own posts
-		if (($method == 'edit' AND $uid == $edittopic['uid']) OR ($method == 'postreply') OR ($method == 'newtopic')) {
+		if (forum_notificationsEnabled() && (($method == 'edit' AND $uid == $edittopic['uid']) OR ($method == 'postreply') OR ($method == 'newtopic'))) {
 			if ($notify == 1 || (isset($_POST['notify']) && $_POST['notify'] == 1)) {
 				$notify_val = 'checked="checked"';
 			} else {
@@ -1038,7 +1040,7 @@ if ($editorDisplay) {
 			$options_exist = true;
         }
     } else {
-        if ($uid > 1) {
+        if (forum_notificationsEnabled() && $uid > 1) {
             if ($notify == 1) {
                 $notify_val = 'checked="checked"';
             } else {
@@ -1097,7 +1099,7 @@ if ($editorDisplay) {
     if (!empty($smilies)) {
 		$submissionform_main->parse ('smilies', 'submissionform_smilies');
 	}
-    $submissionform_main->set_var ('hide_notify', ($uid == 1) ? 'none' : '');
+    $submissionform_main->set_var ('hide_notify', ($uid == 1 || !forum_notificationsEnabled()) ? 'none' : '');
     /*
     if ( function_exists('plugin_templatesetvars_captcha') ) {
         plugin_templatesetvars_captcha('forum', $submissionform_main);
@@ -1242,9 +1244,13 @@ function gf_postSpamCheck(&$display, $subject, $comment, $name)
 /*
 * Function is called to add and exempt topic notifications as needed
 */
-function gf_setnotification($notify, $forum, $id, $uid) 
+function gf_setnotification($notify, $forum, $id, $uid)
 {
-	global $_TABLES;
+    global $_TABLES;
+
+    if (!forum_notificationsEnabled()) {
+        return;
+    }
 	
 	if ($uid > 1) {
 		$nid = -$id;  // Negative Topic ID Value for exemption
@@ -1280,6 +1286,13 @@ function gf_setnotification($notify, $forum, $id, $uid)
 function gf_chknotifications($topicid, $userid, $editFlag = false, $siteNotificationOnly = false) 
 {
     global $_TABLES,$LANG_GF01,$LANG_GF02,$_CONF,$CONF_FORUM, $LANG08, $LANG31;
+
+    // Site administrator alerts are controlled separately by Geeklog core.
+    $notifySite = isset($_CONF['notification']) && in_array('forum', $_CONF['notification']);
+    $notifySubscribers = !$siteNotificationOnly && forum_notificationsEnabled();
+    if (!$notifySite && !$notifySubscribers) {
+        return;
+    }
 	
 	$result = DB_query("SELECT forum, pid FROM {$_TABLES['forum_topic']} WHERE id = $topicid");
 	list($forumid, $pid) = DB_fetchArray($result);		
@@ -1293,7 +1306,7 @@ function gf_chknotifications($topicid, $userid, $editFlag = false, $siteNotifica
 	$postername = COM_getDisplayName($userid);
 	
 	// Notify Site Email if enabled in Configuration
-    if (isset($_CONF['notification']) && in_array('forum', $_CONF['notification'])) {	
+    if ($notifySite) {
 		$topicrec = DB_query("SELECT subject,name,forum FROM {$_TABLES['forum_topic']} WHERE id='$pid'");
 		$A = DB_fetchArray($topicrec);
 		// Create HTML and plaintext version of email
@@ -1345,7 +1358,7 @@ function gf_chknotifications($topicid, $userid, $editFlag = false, $siteNotifica
 		COM_mail($_CONF['site_mail'], $mailSubject, $message, '' , true);
 	}
 
-	if (!$siteNotificationOnly) {
+	if ($notifySubscribers) {
 		$sql = "SELECT * FROM {$_TABLES['forum_watch']} WHERE ((topic_id = $pid) OR ((forum_id = $forumid) AND (topic_id = 0) )) GROUP BY uid";
 		$sqlresult = DB_query($sql);
 		$nrows = DB_numRows($sqlresult);
@@ -1358,7 +1371,7 @@ function gf_chknotifications($topicid, $userid, $editFlag = false, $siteNotifica
 		for ($i =1; $i <= $nrows; $i++) {
 			$N = DB_fetchArray($sqlresult);
 			// Don't need to send a notification to the user that posted this message and users with NOTIFY disabled
-			if ($N['uid'] > 1 AND $N['uid'] != $userid AND $CONF_FORUM['allow_notification'] == '1' ) {
+			if ($N['uid'] > 1 AND $N['uid'] != $userid AND forum_notificationsEnabled() ) {
 				
 				// if the topic_id is 0 for this record - user has subscribed to complete forum. Check if they have opted out of this forum topic.
 				if (DB_count($_TABLES['forum_watch'],array('uid','forum_id','topic_id'),array($N['uid'],$forumid,-$topicid)) == 0) {
@@ -1469,7 +1482,7 @@ function gf_chknotifications($topicid, $userid, $editFlag = false, $siteNotifica
 							$message[] = $t->parse('output', 'email_plaintext');								
 							
 							// Check and see if Site admin has enabled email notifications
-							if ($CONF_FORUM['allow_notification']) {
+							if (forum_notificationsEnabled()) {
 								if ($nologRecord and $userNotifyOnceOption == 1 ) {
 									DB_query("INSERT INTO {$_TABLES['forum_log']} (uid,forum,topic,time) VALUES ('{$N['uid']}', '$forumid', '$topicid','0') ");
 								}

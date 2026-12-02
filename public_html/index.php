@@ -691,6 +691,10 @@ if ($op == 'popular') {
 }
 
 if ($op == 'subscribe') {
+    if (!forum_notificationsEnabled()) {
+        COM_redirect($_CONF['site_url'] . '/forum/index.php?forum=' . (int) $forum);
+        exit;
+    }
     if ($forum > 0 AND $_USER['uid'] > 1) {
         DB_query("INSERT INTO {$_TABLES['forum_watch']} (forum_id,topic_id,uid,date_added) VALUES ('$forum','0','{$_USER['uid']}', now() )");
         // Delete all individual topic notification records
@@ -1095,7 +1099,7 @@ if ($forum > 0) {
         
     }
     $subscribelink = '';
-    if (!COM_isAnonUser()) {
+    if (forum_notificationsEnabled() && !COM_isAnonUser()) {
         // Check for user subscription status
         $sub_check = DB_getITEM($_TABLES['forum_watch'],"id","forum_id='$forum' AND topic_id=0 AND uid='{$_USER['uid']}'");
         if ($sub_check == '') {
