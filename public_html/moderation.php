@@ -209,14 +209,10 @@ if (forum_modPermission('', $_USER['uid'])) {
 		}
 
 		if ($modfunction == 'deletepost' AND forum_modPermission($forum,$_USER['uid'],'mod_delete') AND $msgid != 0) {
-			if ($msgidIsParent) { // Parent topic being deleted then
-				$alertmessage = $LANG_GF02['msg65'];
-			} else {
-				$alertmessage = '';
-			}
-			$subject = DB_getItem($_TABLES['forum_topic'],"subject","id='$msgpid'");
-			$alertmessage .= sprintf($LANG_GF02['msg64'],$msgid,$subject);
-			
+			// Use the subject of the actual post, not the parent topic.
+			$subject = DB_getItem($_TABLES['forum_topic'], "subject", "id='$msgid'");
+			$alertmessage = forum_deleteConfirmationMessage($msgidIsParent, $msgid, $subject);
+
 			$page = COM_newTemplate(CTL_plugin_templatePath('forum', 'moderator'));
 			$page->set_file(array('page'=>'delete.thtml'));
 			

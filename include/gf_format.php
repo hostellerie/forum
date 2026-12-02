@@ -793,6 +793,20 @@ function gf_getImage($image,$directory='') {
     return $fullImageURL;
 }
 
+function forum_deleteConfirmationMessage($isParent, $id, $subject) {
+    global $CONF_FORUM, $LANG_GF01, $LANG_GF02;
+
+    $subject = htmlspecialchars($subject, ENT_QUOTES, $CONF_FORUM['charset']);
+    if ($isParent) {
+        return sprintf($LANG_GF02['msg64'], $id, $subject) . '<br' . XHTML . '>' . $LANG_GF02['msg65'];
+    }
+    if (isset($LANG_GF02['delete_reply_confirm'])) {
+        return sprintf($LANG_GF02['delete_reply_confirm'], $id, $subject);
+    }
+    // Older translations may not yet have the reply-specific language key.
+    return $LANG_GF01['DELCONFIRM'] . ' (#' . (int) $id . ': ' . $subject . ')';
+}
+
 function alertMessage($message, $title = '', $prompt = '') {
     global $_CONF, $CONF_FORUM, $LANG_GF01, $LANG_GF02;
 

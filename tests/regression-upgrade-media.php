@@ -72,3 +72,17 @@ function PLG_replacetags($str) { return $str; }
 require_once $root . '/include/gf_format.php';
 $rendered = gf_formatTextBlock('[quote]hello[br]world[/quote]', 'text');
 check(strpos($rendered, '[br]') === false && strpos($rendered, '<br') !== false, 'Standalone BBCode break renders correctly');
+
+// Deleting the opening post removes the whole topic; deleting a reply does not.
+foreach (array('french_france_utf-8', 'french_canada_utf-8', 'english_utf-8', 'english') as $locale) {
+    require $root . '/language/' . $locale . '.php';
+    $reply = forum_deleteConfirmationMessage(false, 4, 'hello <world>');
+    $topic = forum_deleteConfirmationMessage(true, 4, 'hello <world>');
+    check($reply === sprintf($LANG_GF02['delete_reply_confirm'], 4, 'hello &lt;world&gt;'), $locale . ' reply confirmation and escaped subject');
+    check(strpos($topic, $LANG_GF02['msg65']) !== false && strpos($reply, $LANG_GF02['msg65']) === false, $locale . ' warning only for entire topic');
+    if (strpos($locale, 'french') === 0) {
+        check($LANG_GF01['CONFIRM'] === 'Confirmer' && $LANG_GF01['CANCEL'] === 'Annuler' && $LANG_GF02['msg182'] === 'Confirmation de modération', $locale . ' French confirmation controls');
+    }
+}
+unset($LANG_GF02['delete_reply_confirm']);
+check(strpos(forum_deleteConfirmationMessage(false, 4, 'hello'), '#4: hello') !== false, 'Older translation fallback');
