@@ -1,14 +1,8 @@
 {# begin {templatelocation} #}
-
-<form class="uk-form" action="{site_url}/forum/index.php" method="post" name="searchbox" onsubmit="return (this.query.value != '');">
-	<div class="uk-form-controls">
-		<input type="text" name="query" placeholder="{search}" value=""{xhtml}>
-		<button class="uk-button uk-button-primary uk-icon-search" type="submit" name="btnsubmit"></button>
-		<input type="hidden" name="op" value="search"{xhtml}>
-		{!if forum}
-		<input type="hidden" name="forum" value="{forum}"{xhtml}>
-		{!endif}
-	</div>
+<form class="forum-compact-search uk-form" action="{site_url}/forum/index.php" method="post" name="searchbox" onsubmit="return (this.query.value != '');">
+    <input type="text" name="query" placeholder="{search}" aria-label="{search}" value=""{xhtml}>
+    <button class="uk-button uk-button-primary uk-icon-search" type="submit" name="btnsubmit" aria-label="{search}"><span class="forum-visually-hidden">{search}</span></button>
+    <input type="hidden" name="op" value="search"{xhtml}>
+    {!if forum}<input type="hidden" name="forum" value="{forum}"{xhtml}>{!endif}
 </form>
-
 {# end {templatelocation} #}

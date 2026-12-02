@@ -557,7 +557,7 @@ function showtopic($showtopic, $mode='', $postcount=1, $onetwo=1, $page=1, $quer
 }
 
 function forum_getmodFunctions($showtopic) {
-    global $_USER,$_CONF,$_TABLES,$LANG_GF03,$LANG_GF01,$page;
+    global $_USER,$_CONF,$_TABLES,$LANG_GF03,$LANG_GF01,$CONF_FORUM,$page;
 
     $retval = '';
     $options = '';
@@ -605,7 +605,7 @@ function forum_getmodFunctions($showtopic) {
     }
 
     if ($options != '') {
-        $retval .= '<select name="modfunction">';
+        $retval .= '<select name="modfunction" aria-label="' . htmlspecialchars($LANG_GF01['ACTIONS'], ENT_QUOTES, $CONF_FORUM['charset']) . '">';
         $retval .= $options;
 
         if ($showtopic['pid'] == 0) {

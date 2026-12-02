@@ -68,3 +68,26 @@
     border-radius: .25rem;
     background: rgba(0, 0, 0, .04);
 }
+
+/* Native Forum composer: no horizontal label column, even in narrow layouts. */
+.forum-compose, .forum-compose * { box-sizing: border-box; }
+.forum-compose { display: grid; gap: .85rem; min-width: 0; max-width: 100%; }
+.forum-compose-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.forum-compose-author, .forum-compose-mood { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; }
+.forum-compose-author > strong { font-size: 1.05em; }
+.forum-compose label, .forum-compose-options > strong { font-weight: 600; }
+.forum-compose input, .forum-compose select { max-width: 100%; min-width: 0; }
+.forum-compose-subject { display: grid; gap: .3rem; }
+.forum-compose-subject input { width: 100%; }
+.forum-compose-editor { min-width: 0; border: 1px solid rgba(128,128,128,.35); border-radius: .4rem; }
+.forum-compose-editor .forum-visual-toolbar { padding: .4rem; margin: 0; gap: .3rem; border-bottom: 1px solid rgba(128,128,128,.25); }
+.forum-compose-editor .forum-visual-toolbar button { padding-inline: .5rem; line-height: 1.4; min-height: 2rem; }
+.forum-compose-editor .forum-visual-editor-shell { min-width: 0; max-width: 100%; }
+.forum-compose-editor .forum-visual-editor { box-sizing: border-box; width: 100%; min-height: 12rem; border: 0; border-radius: 0 0 .4rem .4rem; background: transparent; color: inherit; }
+.forum-compose-editor .forum-visual-editor img { max-width: 100%; height: auto; }
+.forum-compose-smilies { padding: .35rem .65rem; border-bottom: 1px solid rgba(128,128,128,.25); }
+.forum-compose-smilies summary { cursor: pointer; font-size: .9em; }
+.forum-compose-smilies #forum_smilies { display: flex; flex-wrap: wrap; gap: .25rem; padding-top: .35rem; }
+.forum-compose-option-list, .forum-compose-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.forum-compose-actions { justify-content: flex-end; }
+.forum-compose-captcha { max-width: 100%; overflow-x: auto; }

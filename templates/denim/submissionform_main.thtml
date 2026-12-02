@@ -1,123 +1,96 @@
 {# begin {templatelocation} #}
-
-{user_name}
-{moods}
-{code}
-{smilies}
-<div class="uk-form-row">
-	<label class="uk-form-label" for="form-forum-subject">{LANG_SUBJECT}</label>
-	<div class="uk-form-controls">
-		<input id="form-forum-subject" type="text" placeholder="" class="uk-form-width-large" name="subject" value="{subject}" maxlength="255"{xhtml}>
-	</div>	
-</div>
-<div class="uk-form-row">
-	<div class="uk-form-controls forum-visual-editor-shell">
-		<div id="forum-visual-editor" class="forum-visual-editor" contenteditable="true" role="textbox" aria-multiline="true" data-render-url="{editor_render_url}">{editor_html}</div>
-		<textarea name="comment" id="forum-editor-source" hidden>{post_message}</textarea>
-		<textarea name="forum_media_transport" id="forum-media-transport" hidden></textarea>
-		<input type="hidden" name="forum_editor_html" id="forum-editor-html" value="">
-		<input type="hidden" name="forum_editor_dirty" id="forum-editor-dirty" value="0">
-	</div>	
-</div>
-{options}
-{gl_topics}
-{!if captcha}
-<div class="uk-form-row">
-    <div class="uk-align-right">
-        {captcha}
+<div class="forum-compose">
+    <div class="forum-compose-meta">{user_name}{moods}</div>
+    <div class="forum-compose-subject">
+        <label for="form-forum-subject">{LANG_SUBJECT}</label>
+        <input id="form-forum-subject" class="" type="text" name="subject" value="{subject}" maxlength="255"{xhtml}>
     </div>
-</div>
-{!endif}  
-<div class="uk-form-row">
-	<div class="uk-form-controls uk-align-right">
-        <button class="uk-button g-recaptcha" type="submit" name="submitmode" value="{LANG_SUBMIT}"{!if invisible_recaptcha}{invisible_recaptcha}{!endif}>{LANG_SUBMIT}</button>
-        <input type="hidden" name="submitmode" value="{LANG_SUBMIT}"{xhtml}> {# Needed for Invisible reCaptcha Error message #}
-		<button class="uk-button" type="submit" name="submitmode" value="{LANG_PREVIEW}">{LANG_PREVIEW}</button>
-		<button class="uk-button" type="submit" name="submitmode" value="{LANG_CANCEL}">{LANG_CANCEL}</button>
-	</div>
+    <div class="forum-compose-editor">
+        {code}
+        {smilies}
+        <div class="forum-visual-editor-shell">
+            <div id="forum-visual-editor" class="forum-visual-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="{LANG_EDITOR_MESSAGE}" data-render-url="{editor_render_url}">{editor_html}</div>
+            <textarea name="comment" id="forum-editor-source" hidden>{post_message}</textarea>
+            <textarea name="forum_media_transport" id="forum-media-transport" hidden></textarea>
+            <input type="hidden" name="postmode" value="{postmode}">
+            <input type="hidden" name="forum_editor_html" id="forum-editor-html" value="">
+            <input type="hidden" name="forum_editor_dirty" id="forum-editor-dirty" value="0">
+        </div>
+    </div>
+    {options}
+    {gl_topics}
+    {!if captcha}
+    <div class="forum-compose-captcha">{captcha}</div>
+    {!endif}
+    <div class="forum-compose-actions">
+        <button class="uk-button" type="submit" name="submitmode" value="{LANG_CANCEL}">{LANG_CANCEL}</button>
+        <button class="uk-button" type="submit" name="submitmode" value="{LANG_PREVIEW}">{LANG_PREVIEW}</button>
+        <button class="uk-button uk-button-primary g-recaptcha" type="submit" name="submitmode" value="{LANG_SUBMIT}"{!if invisible_recaptcha}{invisible_recaptcha}{!endif}>{LANG_SUBMIT}</button>
+        <input type="hidden" name="submitmode" value="{LANG_SUBMIT}"{xhtml}>
+    </div>
 </div>
 
 <!-- BEGIN submissionform_membertop -->
-<p><b>{post_message}</b></p>
-
-<div class="uk-form-row">
-	<label class="uk-form-label" for="form-forum-username">{LANG_NAME}</label>
-	<div class="uk-form-controls">
-		{username}{!if aname}: <input id="form-forum-username" placeholder="" type="text" name="aname" value="{aname}"  maxlength="50" class="uk-form-width-medium"{xhtml}>{!endif}
-	</div>	
+<div class="forum-compose-author">
+    <strong>{post_message}</strong>
+    <span>{LANG_NAME} {username}{!if aname}: <input id="form-forum-username" type="text" name="aname" value="{aname}" maxlength="50"{xhtml}>{!endif}</span>
 </div>
 <!-- END submissionform_membertop -->
 
 <!-- BEGIN submissionform_anontop -->
-<p><b>{post_message}</b></p>
-
-<div class="uk-form-row">
-	<label class="uk-form-label" for="form-forum-username">{LANG_NAME}</label>
-	<div class="uk-form-controls">
-		<input id="form-forum-username" placeholder="" type="text" name="aname" value="{name}"  maxlength="50" class="uk-form-width-medium"{xhtml}>
-	</div>	
+<div class="forum-compose-author">
+    <strong>{post_message}</strong>
+    <label for="form-forum-username">{LANG_NAME}</label>
+    <input id="form-forum-username" type="text" name="aname" value="{name}" maxlength="50"{xhtml}>
 </div>
 <!-- END submissionform_anontop -->
 
 <!-- BEGIN submissionform_moods -->
-<div class="uk-form-row">
-	<label class="uk-form-label" for="form-forum-mood">{LANG_MOOD}</label>
-	<div class="uk-form-controls">
-		<select id="form-forum-mood" name="mood" class="uk-form-width-medium">
-			{moodoptions}
-		</select>
-	</div>	
+<div class="forum-compose-mood">
+    <label for="form-forum-mood">{LANG_MOOD}</label>
+    <select id="form-forum-mood" class="" name="mood">{moodoptions}</select>
 </div>
 <!-- END submissionform_moods -->
-        
+
 <!-- BEGIN submissionform_code -->
-<div class="forum-visual-toolbar" role="toolbar" aria-label="Editor">
+<div class="forum-visual-toolbar" role="toolbar" aria-label="{LANG_EDITOR_TOOLBAR}">
     <button type="button" class="button uk-button" data-forum-command="bold" title="{LANG_EDITOR_BOLD}" aria-label="{LANG_EDITOR_BOLD}"><strong>B</strong></button>
     <button type="button" class="button uk-button" data-forum-command="italic" title="{LANG_EDITOR_ITALIC}" aria-label="{LANG_EDITOR_ITALIC}"><em>I</em></button>
-    <button type="button" class="button uk-button" data-forum-command="insertUnorderedList" title="{LANG_EDITOR_LIST}" aria-label="{LANG_EDITOR_LIST}">• List</button>
-    <button type="button" class="button uk-button" data-forum-command="insertOrderedList" title="{LANG_EDITOR_OLIST}" aria-label="{LANG_EDITOR_OLIST}">1. List</button>
+    <button type="button" class="button uk-button" data-forum-command="insertUnorderedList" title="{LANG_EDITOR_LIST}" aria-label="{LANG_EDITOR_LIST}">• {LANG_EDITOR_LIST}</button>
+    <button type="button" class="button uk-button" data-forum-command="insertOrderedList" title="{LANG_EDITOR_OLIST}" aria-label="{LANG_EDITOR_OLIST}">1. {LANG_EDITOR_LIST}</button>
     <button type="button" class="button uk-button" data-forum-command="quote" title="{LANG_EDITOR_QUOTE}" aria-label="{LANG_EDITOR_QUOTE}">“ ”</button>
-    <button type="button" class="button uk-button" data-forum-command="link" title="{LANG_EDITOR_LINK}" aria-label="{LANG_EDITOR_LINK}">Link</button>
+    <button type="button" class="button uk-button" data-forum-command="link" title="{LANG_EDITOR_LINK}" aria-label="{LANG_EDITOR_LINK}">{LANG_EDITOR_LINK}</button>
     <button type="button" class="button uk-button" data-forum-command="code" title="{LANG_EDITOR_CODE}" aria-label="{LANG_EDITOR_CODE}">&lt;/&gt;</button>
     <span class="forum-media-toolbar">{mediagallery_picker}</span>
 </div>
 <!-- END submissionform_code -->
 
 <!-- BEGIN submissionform_smilies -->
-<div class="uk-form-row">
-	<div class="uk-form-controls">
-		{smilies}
-	</div>	
-</div>
+<details class="forum-compose-smilies">
+    <summary>{LANG_EDITOR_SMILIES}</summary>
+    <div>{smilies}</div>
+</details>
 <!-- END submissionform_smilies -->
 
 <!-- BEGIN submissionform_options -->
-<div class="uk-form-row">
-	<label class="uk-form-label" for="form-forum-options">{LANG_OPTIONS}</label>
-	<div class="uk-form-controls">
-			{option}
-	</div>
+<div class="forum-compose-options">
+    <strong>{LANG_OPTIONS}</strong>
+    <div class="forum-compose-option-list">{option}</div>
 </div>
 <!-- END submissionform_options -->
 
 <!-- BEGIN submissionform_option -->
-	<label class="uk-form-label" for="form-forum-{option_name}">
-		<input type="checkbox" name="{option_name}" id="form-forum-{option_name}" {option_checked} value="1"{xhtml}>
-		{option_extra}
-		{LANG_OPTION}
-	</label>
+<label for="form-forum-{option_name}">
+    <input type="checkbox" name="{option_name}" id="form-forum-{option_name}" {option_checked} value="1"{xhtml}>
+    {option_extra} {LANG_OPTION}
+</label>
 <!-- END submissionform_option -->
 
 <!-- BEGIN submissionform_gl_topics -->
-<hr>
-<div class="uk-form-row">
-	<label class="uk-form-label" for="form-forum-topics">{LANG_TOPIC}</label>
-	<div class="uk-form-controls">
-        {topic_selection}
-        {LANG_GL_TOPICS_DESC}
-	</div>
+<div class="forum-compose-options">
+    <strong>{LANG_TOPIC}</strong>
+    {topic_selection}
+    {LANG_GL_TOPICS_DESC}
 </div>
-<hr>
 <!-- END submissionform_gl_topics -->
-
 {# end {templatelocation} #}

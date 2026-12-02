@@ -322,3 +322,34 @@ div#forum_smilies a {
 }
 
 /* END of Forum Plugin CSS */
+/* Native Forum layout: isolate the rules from theme and plugin overrides. */
+.forum-post-header, .forum-post-author, .forum-post-meta, .forum-post-actions,
+.forum-post-author-meta, .forum-post-profile-links {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .45rem;
+  min-width: 0; max-width: 100%; box-sizing: border-box;
+}
+.forum-post-header { justify-content: space-between; align-items: flex-start; padding: .65rem .85rem; border-bottom: 1px solid rgba(128,128,128,.25); }
+.forum-post-header-cell { padding: 0 !important; }
+.forum-post-author { flex: 1 1 14rem; }
+.forum-post-avatar { width: 2.75rem; height: 2.75rem; flex: 0 0 2.75rem; overflow: hidden; border-radius: 50%; }
+.forum-post-avatar img, .forum-post-avatar svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.forum-post-author-copy { min-width: 0; overflow-wrap: anywhere; }
+.forum-post-author-copy h4 { margin: 0; }
+.forum-post-author-meta, .forum-post-profile, .forum-post-date { font-size: .88em; }
+.forum-post-profile summary { cursor: pointer; }
+.forum-post-profile > div { margin-top: .25rem; overflow-wrap: anywhere; }
+.forum-post-meta { justify-content: flex-end; flex: 0 1 auto; }
+.forum-post-moderation:empty { display: none; }
+.forum-post-moderation form { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; align-items: center; }
+.forum-post-moderation select { min-width: 0; max-width: 100%; }
+.forum-post-body { padding: .9rem; min-width: 0; overflow-wrap: anywhere; }
+.forum-post-body img, .forum-post-body video { max-width: 100%; height: auto; }
+.forum-post-body pre { max-width: 100%; overflow-x: auto; }
+.forum-post-actions { justify-content: flex-end; padding: .5rem .85rem; }
+.forum-compact-search { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0; max-width: 100%; }
+.forum-compact-search input[type="text"] { min-width: 0; width: 15rem; max-width: 100%; flex: 0 1 15rem; }
+.forum-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+@media (max-width: 480px) {
+  .forum-post-meta { justify-content: flex-start; flex-basis: 100%; }
+  .forum-post-header { padding: .5rem; }
+}

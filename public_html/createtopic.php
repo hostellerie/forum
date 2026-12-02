@@ -916,7 +916,10 @@ if ($editorDisplay) {
             'olist' => 'Liste numérotée',
             'quote' => 'Citation',
             'link' => 'Lien',
-            'code' => 'Code'
+            'code' => 'Code',
+            'toolbar' => 'Barre d’outils',
+            'message' => 'Message',
+            'smilies' => 'Émoticônes'
         )
         : array(
             'bold' => 'Bold',
@@ -925,7 +928,10 @@ if ($editorDisplay) {
             'olist' => 'Numbered list',
             'quote' => 'Quote',
             'link' => 'Link',
-            'code' => 'Code'
+            'code' => 'Code',
+            'toolbar' => 'Editor toolbar',
+            'message' => 'Message',
+            'smilies' => 'Emoticons'
         );
 
     foreach ($editorLabels as $editorLabelKey => $editorLabelValue) {

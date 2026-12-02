@@ -148,3 +148,24 @@ foreach (array('denim' => "pos:'bottom-right'", 'denim_three' => 'pos: bottom-ri
         check($start !== false && $end !== false && strpos(substr($template, $start, $end - $start), $position) !== false, $theme . ' ' . $menu . ' opens right-aligned');
     }
 }
+
+// All native themes use the same editor submission contract and compact post layout.
+foreach (array('default', 'denim', 'denim_three') as $theme) {
+    $template = file_get_contents($root . '/templates/' . $theme . '/submissionform_main.thtml');
+    check(strpos($template, 'class="forum-compose"') !== false &&
+        strpos($template, 'name="subject"') < strpos($template, '{code}') &&
+        strpos($template, '{code}') < strpos($template, 'id="forum-visual-editor"'), $theme . ' full-width subject and toolbar');
+    foreach (array('forum-editor-source', 'forum-media-transport', 'forum-editor-html', 'forum-editor-dirty') as $id) {
+        check(substr_count($template, 'id="' . $id . '"') === 1, $theme . ' editor field ' . $id);
+    }
+    check(strpos($template, 'name="postmode" value="{postmode}"') !== false &&
+        strpos($template, '{mediagallery_picker}') !== false &&
+        strpos($template, 'name="submitmode"') !== false &&
+        strpos($template, '{invisible_recaptcha}') !== false &&
+        strpos($template, '<details class="forum-compose-smilies">') !== false, $theme . ' media picker, captcha, smileys and submit contract');
+    $post = file_get_contents($root . '/templates/' . $theme . '/topic.thtml');
+    foreach (array('forum-post-header', 'forum-post-body', '{mod_functions}', '{topic_comment}', '{likes_control}', '{edittopic_link}', '{quotetopic_link}', '{blocks_showtopic}', '{ip_address}') as $part) {
+        check(strpos($post, $part) !== false, $theme . ' preserves post element ' . $part);
+    }
+    check(strpos($post, '/forum/image_set/avatar.png') !== false && is_file($root . '/public_html/image_set/avatar.png'), $theme . ' existing fallback avatar');
+}

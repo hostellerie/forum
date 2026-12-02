@@ -1,46 +1,31 @@
 {# begin {templatelocation} #}
 
 <tr class="pluginRow{csscode}">
-        <td style="padding-left:6px; padding-right:6px; height:30px;">
-        	{user_name}
-        	<a name="{topic_post_id}"></a> {# topic post link jump point #}
-		</td>
-        <td style="padding-left:6px; padding-right:6px;">
-                <table width="100%" border="0" cellspacing="0" cellpadding="0">
-                        <tr>
-                                <td style="width:8px; white-space:nowrap;" class="aligncenter">
-                                    <img alt="" style="vertical-align: middle;" src="{imgset}/icon_minipost.gif"{xhtml}>
-                                    &nbsp;{posted_date}{preview_topic_subject}&nbsp;{read_msg}&nbsp;{topiclocked_icon}
-                                </td>
-                                <td class="alignright">
-                                    <div style="vertical-align:top; padding-top:2px;" class="alignright">
-                                        {mod_functions}
-                                    </div>
-                                </td>
-                        </tr>
-                </table>
-        </td>
+    <td colspan="2" class="forum-post-header-cell">
+        <div class="forum-post-header">
+            <div class="forum-post-author">
+                {user_information}
+                <a id="{topic_post_id}"></a>
+            </div>
+            <div class="forum-post-meta">
+                <div class="forum-post-date">{posted_date}{preview_topic_subject} {read_msg} {topiclocked_icon}</div>
+                <div class="forum-post-moderation">{mod_functions}</div>
+            </div>
+        </div>
+    </td>
 </tr>
 <tr class="pluginRow{csscode}">
-    <td style="vertical-align:top; padding:6px; word-wrap: break-word;">
-    	{user_information}
-        <div style="background:transparent; width:140px; height:1px;"></div>    {# Create a cell with a specified width #}
-    </td>
-    <td style="vertical-align:top; padding:6px; width:100%;" class="pluginRow{csscode}">
-            <div style="{comment_minheight};">
-                {topic_comment}
-            </div>
-            <div style="clear:both;"></div>
-            {post_signature}
+    <td colspan="2" class="forum-post-body">
+        {topic_comment}
+        {post_signature}
     </td>
 </tr>
 <tr class="pluginRow{csscode}" style="display:{preview_mode};">
-    <td style="height:30px;">&nbsp;</td>
-    <td style="padding-left:6px; padding-right:6px;">
+    <td colspan="2" style="padding:6px;">
         <table width="100%" border="0" cellspacing="0" cellpadding="0">
             <tr>
                 {!!if {profile_link} != '' OR {email_link} != '' OR {website_link} != '' OR {pm_link} != '' !!}
-                <td style="white-space:nowrap;">
+                <td>
                     <table border="0" cellspacing="0" cellpadding="0">
                         <tr>
                             {profile_link}
@@ -51,7 +36,7 @@
                     </table>
                 </td>
                 {!endif}
-                <td class="alignright" style="float:right; white-space:nowrap;">
+                <td class="alignright" style="text-align:right;">
                     <table border="0" cellspacing="0" cellpadding="0">
                         <tr>
                             {!if likes_control}
@@ -83,26 +68,15 @@
 <!-- END block_user_name -->
 
 <!-- BEGIN block_user_information -->
-        <div>
-                    {user_level}<br{xhtml}>
-                    {user_levelname}
-        </div>
-        <div>
-                    {mood_icon}
-                    {!if avatar}
-                    <div style="padding-top:3px;">{avatar}<br{xhtml}>{user_status}</div>
-                    {!else}
-                    {# Require avatar image no matter how Geeklog is configured to ensure proper looking layout #}
-                    <div style="padding-top:3px;max-width:120px">
-                        <img src="{site_url}/forum/image_set/avatar.jpg" alt="" class="userphoto" style="width:100%;"{xhtml}><br{xhtml}>{user_status}
-                    </div>
-                    {!endif}
-                    {member_badge}<br{xhtml}>
-                    {regdate}<br{xhtml}>
-                    {numposts}<br{xhtml}>
-                    {location}
-                    {ip_address}
-        </div>
+<div class="forum-post-avatar">{!if avatar}{avatar}{!else}<img src="{site_url}/forum/image_set/avatar.png" alt="" class="userphoto"{xhtml}>{!endif}</div>
+<div class="forum-post-author-copy">
+    <strong>{user_name}</strong>
+    <div class="forum-post-author-meta">{member_badge} {user_status} {mood_icon}</div>
+    <details class="forum-post-profile">
+        <summary>{$LANG_GF09[profile]}</summary>
+        <div>{user_level} {user_levelname} {regdate} {numposts} {location} {ip_address}</div>
+    </details>
+</div>
 <!-- END block_user_information -->
 
 <!-- BEGIN block_anon_user_name -->
@@ -110,12 +84,8 @@
 <!-- END block_anon_user_name -->
 
 <!-- BEGIN block_anon_user_information -->
-        <div>
-                    {mood_icon}
-                    {# Require avatar image for consistency with actual users #}
-                    <div style="padding-top:3px;max-width:130px"><img src="{site_url}/forum/image_set/avatar.jpg" alt="" class="userphoto" style="width:100%;"{xhtml}></div>
-                    {!if ip_address}<div style="text-align: center">{ip_address}{!endif}
-        </div>
+<div class="forum-post-avatar"><img src="{site_url}/forum/image_set/avatar.png" alt="" class="userphoto"{xhtml}></div>
+<div class="forum-post-author-copy"><strong>{user_name}</strong><div class="forum-post-author-meta">{mood_icon} {ip_address}</div></div>
 <!-- END block_anon_user_information -->
 
 <!-- BEGIN location -->
