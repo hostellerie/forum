@@ -64,6 +64,7 @@ $_CONF_VALIDATE['forum']['views_tobe_popular']    = array('rule' => 'numeric');
 $_CONF_VALIDATE['forum']['post_speedlimit']       = array('rule' => 'numeric');
 $_CONF_VALIDATE['forum']['post_speedlimit_member'] = array('rule' => 'numeric');
 $_CONF_VALIDATE['forum']['auto_close_days'] = array('rule' => 'numeric');
+$_CONF_VALIDATE['forum']['allow_solved_topics'] = array('rule' => 'boolean');
 $_CONF_VALIDATE['forum']['allowed_editwindow']    = array('rule' => 'numeric');
 $_CONF_VALIDATE['forum']['allow_html']            = array('rule' => 'boolean');
 $_CONF_VALIDATE['forum']['post_htmlmode']         = array('rule' => 'boolean');

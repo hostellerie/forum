@@ -178,3 +178,8 @@
     .forum-layout .forum-inline-stats { display: block; }
     .forum-layout .forum-like-sort-mobile { display: block; }
 }
+
+.forum-layout .forum-solved-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin: .35rem 0 .65rem; }
+.forum-layout .forum-solved-toolbar:empty { display: none; }
+.forum-layout .forum-solved-toolbar form { margin: 0; }
+.forum-layout .forum-solved-badge { display: inline-block; padding: .2rem .5rem; border: 1px solid currentColor; border-radius: .3rem; font-size: .9em; }

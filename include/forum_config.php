@@ -75,6 +75,9 @@ function forum_config_defaults()
     // Automatically close inactive discussions (days); zero disables this policy.
     $CONF_FORUM['auto_close_days'] = 0;
 
+    // Optional discussion resolution status.
+    $CONF_FORUM['allow_solved_topics'] = false;
+
     // How many users to show on one page in the memberlist results
     $CONF_FORUM['show_members_perpage'] = 20;
 
@@ -152,6 +155,7 @@ function forum_config_schema()
         'whatsnew_interval' => array('text', 'What’s New interval (seconds)', 'Période des nouveautés (secondes)'),
         'post_speedlimit_member' => array('text', 'Member posting interval (seconds; -1 = inherit, 0 = disabled)', 'Délai de publication des membres (secondes ; -1 = héritage, 0 = désactivé)'),
         'auto_close_days' => array('text', 'Automatically close inactive discussions (days; 0 = disabled)', 'Fermer automatiquement les discussions inactives (jours ; 0 = désactivé)'),
+        'allow_solved_topics' => array('select', 'Allow discussions to be marked solved', 'Autoriser le marquage des discussions résolues'),
         'show_members_perpage' => array('text', 'Members per page', 'Membres par page'),
         'show_memberslist_anonymous' => array('select', 'Allow guests to view member list', 'Autoriser les visiteurs à voir les membres'),
         'show_anonymous_posts' => array('select', 'Show anonymous posts by default', 'Afficher les messages anonymes par défaut'),

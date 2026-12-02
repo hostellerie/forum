@@ -148,6 +148,11 @@
   <td>Automatically close inactive discussions after this many days (Advanced settings). Zero disables the policy. The latest discussion activity determines closure; a moderator can reply to reopen an automatically closed discussion. Existing manual locks are independent. No scheduled task or database update is required.</td>
 </tr>
 <tr>
+  <td><a name="desc_allow_solved_topics">allow_solved_topics</a></td>
+  <td>false</td>
+  <td>Enable solved discussion status site-wide (Advanced settings). The original author or a moderator can mark or unmark a discussion as solved. The status does not lock the topic or change activity timestamps. Existing installations require the idempotent solved-column migration, also performed when opening Forum administration.</td>
+</tr>
+<tr>
   <td><a name="desc_allowed_editwindow">allowed_editwindow</a></td>
   <td>60</td>
   <td>Allowed time in seconds to allow users to edit their posts. To disable set to 0. To always enable set to -1.</td>

@@ -1028,6 +1028,7 @@ if ($forum > 0) {
     $topiclisting->parse ('img_desc4', 'sort_desc');
     $topiclisting->parse ('img_desc5', 'sort_desc');
 
+    require_once $CONF_FORUM['path_include'] . 'forum_solved.php';
     $showTopicLikes = forum_topicLikesEnabled();
     $topiclisting->set_var('show_topic_likes', $showTopicLikes ? 1 : 0);
     $topiclisting->set_var('topic_list_columns', $showTopicLikes ? 5 : 4);
@@ -1307,6 +1308,10 @@ if ($forum > 0) {
             $subject = COM_truncate($record['subject'], $CONF_FORUM['show_subject_length'], '...');
         } else {
             $subject = $record['subject'];
+        }
+
+        if (forum_solvedAvailable($record) && !empty($record['solved'])) {
+            $subject = '[' . forum_solvedLabel('topic_solved') . '] ' . $subject;
         }
 
         if ($record['uid'] > 1) {

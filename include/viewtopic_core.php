@@ -252,12 +252,26 @@ $show = $CONF_FORUM['show_posts_perpage'];
 // Note: We don't care about Geeklog topic security for forum topics
 forum_getGeeklogTopic(TOPIC_TYPE_FORUM_TOPIC, $showtopic);
 
-$sql  = "SELECT a.forum,a.pid,a.locked,a.date,a.lastupdated,a.subject,a.replies,b.forum_cat,b.forum_name,b.is_readonly,c.cat_name ";
+$sql  = "SELECT a.*,b.forum_cat,b.forum_name,b.is_readonly,c.cat_name ";
 $sql .= "FROM {$_TABLES['forum_topic']} a ";
 $sql .= "LEFT JOIN {$_TABLES['forum_forums']} b ON b.forum_id=a.forum ";
 $sql .= "LEFT JOIN {$_TABLES['forum_categories']} c ON c.id=b.forum_cat ";
 $sql .= "WHERE a.id=$showtopic";
 $viewtopic = DB_fetchArray(DB_query($sql),false);
+require_once $CONF_FORUM['path_include'] . 'forum_solved.php';
+$solvedUid = isset($_USER['uid']) ? (int) $_USER['uid'] : 1;
+$solvedModerator = forum_solvedAvailable($viewtopic) && forum_modPermission($forum, $solvedUid, 'mod_edit');
+$canSetSolved = forum_solvedCanSet($viewtopic, $solvedUid, $solvedModerator);
+if (isset($_POST['forum_solved_action']) && isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!$onlytopic && $canSetSolved && SEC_checkToken() &&
+        forum_solvedSet($viewtopic, $solvedUid, $solvedModerator, $_POST['forum_solved_action'])) {
+        COM_redirect($_CONF['site_url'] . '/forum/viewtopic.php?showtopic=' . (int) $showtopic);
+    }
+    $display .= COM_showMessageText(forum_solvedLabel('topic_solved_error'), $LANG_GF01['ERROR']);
+    $display = gf_createHTMLDocument($display);
+    COM_output($display);
+    exit;
+}
 $autoClosed = forum_topicAutoClosed($viewtopic);
 $canReply = !$viewtopic['locked'] && (!$autoClosed || forum_modPermission($viewtopic['forum'], isset($_USER['uid']) ? $_USER['uid'] : 1, 'mod_edit'));
 $numpages = ceil(($viewtopic['replies'] + 1) / $show);
@@ -447,6 +461,23 @@ if (!$onlytopic) {
     
     $topicnavbar->parse ('output', 'topicnavbar');
     $display .= $topicnavbar->finish($topicnavbar->get_var('output'));
+    if (forum_solvedAvailable($viewtopic)) {
+        $display .= '<div class="forum-solved-toolbar">';
+        if (!empty($viewtopic['solved'])) {
+            $display .= '<span class="forum-solved-badge">&#10003; ' . htmlspecialchars(forum_solvedLabel('topic_solved'), ENT_QUOTES, $CONF_FORUM['charset']) . '</span>';
+        }
+        if ($canSetSolved) {
+            $nextSolved = empty($viewtopic['solved']) ? '1' : '0';
+            $label = forum_solvedLabel($nextSolved === '1' ? 'topic_mark_solved' : 'topic_mark_unsolved');
+            $display .= '<form method="post" action="' . htmlspecialchars($_CONF['site_url'], ENT_QUOTES, $CONF_FORUM['charset'])
+                . '/forum/viewtopic.php?showtopic=' . (int) $showtopic . '">'
+                . '<input type="hidden" name="' . CSRF_TOKEN . '" value="' . htmlspecialchars(SEC_createToken(), ENT_QUOTES, $CONF_FORUM['charset']) . '"' . XHTML . '>'
+                . '<button type="submit" class="uk-button" name="forum_solved_action" value="' . $nextSolved . '">'
+                . htmlspecialchars($label, ENT_QUOTES, $CONF_FORUM['charset']) . '</button></form>';
+        }
+        $display .= '</div>';
+    }
+
 } else {
     $preview_header = COM_newTemplate(CTL_plugin_templatePath('forum'));
     $preview_header->set_file ('header', 'submissionform_preview_header.thtml');

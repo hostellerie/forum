@@ -80,6 +80,7 @@ $_SQL[] = "CREATE TABLE {$_TABLES['forum_topic']} (
   sticky tinyint(1) NOT NULL default '0',
   moved tinyint(1) NOT NULL default '0',
   locked tinyint(1) NOT NULL default '0',
+  solved tinyint(1) NOT NULL default '0',
   PRIMARY KEY  (id),
   KEY `forum_idx` (`forum`),
   KEY `idxtopicuid` (`uid`),
