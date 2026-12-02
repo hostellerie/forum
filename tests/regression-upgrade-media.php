@@ -169,3 +169,11 @@ foreach (array('default', 'denim', 'denim_three') as $theme) {
     }
     check(strpos($post, '/forum/image_set/avatar.png') !== false && is_file($root . '/public_html/image_set/avatar.png'), $theme . ' existing fallback avatar');
 }
+
+// Blank editor markup cannot satisfy a minimum-length requirement.
+check(!forum_postHasContent('[b][/b][p][br][/p]', 'text', 5), 'Empty BBCode cannot be submitted');
+check(!forum_postHasContent('<p>&nbsp;<br></p>', 'html', 5), 'Empty HTML cannot be submitted');
+check(!forum_postHasContent('[b]abc[/b]', 'text', 5), 'Formatting does not count towards minimum length');
+check(forum_postHasContent('[b]hello[/b]', 'text', 5), 'Visible text satisfies minimum length');
+check(forum_postHasContent('<img src="https://example.org/photo.jpg">', 'html', 5), 'Image-only content is allowed');
+check(!forum_postHasContent('', 'html', 0), 'Blank content rejected even with zero minimum');

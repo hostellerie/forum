@@ -578,3 +578,29 @@ function forum_editor_preparePost()
     $_REQUEST['postmode'] = 'text';
     $_REQUEST['postmode_switch'] = 0;
 }
+
+/**
+ * Validate visible content, not the byte length of editor markup.
+ * Meaningful rendered media is allowed even in a media-only post.
+ */
+function forum_postHasContent($source, $postmode, $minimum)
+{
+    // Render using the same BBCode/HTML filtering and autotag permissions
+    // as preview. Do not persist this rendering.
+    $html = gf_formatTextBlock($source, $postmode, 'preview');
+    $html = preg_replace('~<(script|style|template|head)\b[^>]*>.*?</\1\s*>~is', '', $html);
+    if (preg_match('~<(?:img|video|audio|iframe|source|embed)\b[^>]*\bsrc\s*=\s*(?:"[^"]+"|\'[^\']+\'|[^\s>"\']+)~i', $html)) {
+        return true;
+    }
+    // Unresolved autotags are not visible embedded content. Keep ordinary
+    // square-bracket text.
+    $html = preg_replace('~\[[a-z][a-z0-9_-]*:[^\]]*\]~i', '', $html);
+    $text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+    $text = preg_replace('/[\p{Z}\p{C}\s]+/u', ' ', $text);
+    $text = trim((string) $text);
+    if ($text === '') {
+        return false;
+    }
+    $length = function_exists('mb_strlen') ? mb_strlen($text, 'UTF-8') : preg_match_all('/./us', $text, $matches);
+    return $length >= max(1, (int) $minimum);
+}

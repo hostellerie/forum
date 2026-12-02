@@ -231,7 +231,7 @@ if (($submit == $LANG_GF01['SUBMIT']) && ($method == 'edit') && SEC_checkToken()
         
         if (strlen($name) >= $CONF_FORUM['min_username_length'] AND
             strlen($subject) >= $CONF_FORUM['min_subject_length'] AND
-            strlen($comment) >= $CONF_FORUM['min_comment_length']) {
+            forum_postHasContent($comment, gf_chkpostmode($postmode, $mode_switch), $CONF_FORUM['min_comment_length'])) {
             
 			// If spam found error message will display
 			gf_postSpamCheck($display, $subject, $comment, $name); 
@@ -324,7 +324,7 @@ if (($submit == $LANG_GF01['SUBMIT']) && (($uid == 1) || SEC_checkToken())) {
         if ($captchaMsg == '') {
             if (strlen($name) >= $CONF_FORUM['min_username_length'] AND
                 strlen($subject) >= $CONF_FORUM['min_subject_length'] AND
-                strlen($comment) >= $CONF_FORUM['min_comment_length'] AND
+                forum_postHasContent($comment, gf_chkpostmode($postmode, $mode_switch), $CONF_FORUM['min_comment_length']) AND
                 TOPIC_hasMultiTopicAccess('topic') > 2) {
                 // Note: TOPIC_checkTopicSelectionControl not required since Geeklog topics not required for parent forum topic
 
@@ -408,7 +408,7 @@ if (($submit == $LANG_GF01['SUBMIT']) && (($uid == 1) || SEC_checkToken())) {
             
             if (strlen($name) >= $CONF_FORUM['min_username_length'] AND 
                 strlen($subject) >= $CONF_FORUM['min_subject_length'] AND
-                strlen($comment) >= $CONF_FORUM['min_comment_length']) {            
+                forum_postHasContent($comment, gf_chkpostmode($postmode, $mode_switch), $CONF_FORUM['min_comment_length'])) {
 
 				// If spam found error message will display
 				gf_postSpamCheck($display, $subject, $comment, $name); 
