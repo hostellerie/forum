@@ -54,7 +54,7 @@ verify(forum_checkPostSpeedLimit(7) === 0, 'Zero disables member throttling');
 forum_updatePostSpeedLimit(7);
 verify(empty($calls) && forum_postSpeedLimit(1)[0] === 60, 'Disabled members do not change guest limit or write records');
 $controller = file_get_contents(dirname(__DIR__).'/public_html/createtopic.php');
-verify(strpos($controller, 'if ($isNewPost && (empty($submit) || $newPostTokenValid))') !== false && substr_count($controller,'forum_updatePostSpeedLimit($uid)') === 2, 'Both new topic and reply enforce interval at submission and record successful post');
+verify(strpos($controller, 'if ($isNewPost && (empty($submit) || $newPostTokenValid))') !== false && substr_count($controller,'forum_updatePostSpeedLimit($uid)') === 4, 'Both new topics and replies record successful direct posts and queued submissions');
 
 $now = 2000000000;
 $old = array('date'=>$now-90*86400,'lastupdated'=>$now-30*86400,'locked'=>0);
