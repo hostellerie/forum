@@ -274,7 +274,11 @@ function forum_editor_nodeToBBCode($node)
             return '[br]';
         case 'p':
         case 'div':
-            return '[p]' . trim($content) . '[/p]';
+            // An unmarked BR alone in an empty block is a browser caret placeholder.
+            if (trim($content) === '[br]' && $node->getElementsByTagName('br')->length === 1\n                && !$node->getElementsByTagName('br')->item(0)->hasAttribute('data-forum-soft-break')) {
+                return '';
+            }
+            return trim($content) === '' ? '' : '[p]' . trim($content) . '[/p]';
         case 'strong':
         case 'b':
             return '[b]' . $content . '[/b]';
