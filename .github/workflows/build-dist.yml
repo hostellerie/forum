@@ -39,6 +39,7 @@ jobs:
           php tests/regression-upgrade-orphans.php
           php tests/regression-read-state.php
           php tests/regression-forum-config.php
+          php tests/regression-whats-new.php
   responsive-layout:
     runs-on: ubuntu-latest
     steps:

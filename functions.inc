@@ -239,13 +239,13 @@ function plugin_getwhatsnew_forum()
          . "FROM {$_TABLES['forum_topic']} AS t "
          . "INNER JOIN {$_TABLES['forum_forums']} AS f ON f.forum_id = t.forum "
          . "LEFT JOIN {$_TABLES['forum_topic']} AS r "
-         . "ON r.pid = t.id AND r.date >= {$cutoff} "
+         . "ON r.pid = t.id AND r.forum = t.forum AND r.date >= {$cutoff} "
          . "WHERE t.pid = 0 AND t.date <> '1' "
          . "AND f.grp_id IN ({$groupList}) AND f.no_newposts = 0 "
          . "AND f.is_hidden = 0 "
          . "AND (t.date >= {$cutoff} OR t.lastupdated >= {$cutoff}) "
          . "GROUP BY t.id, t.subject, t.date, t.lastupdated, t.last_reply_rec "
-         . "ORDER BY t.lastupdated DESC LIMIT 15";
+         . "ORDER BY t.lastupdated DESC, t.id DESC LIMIT 15";
 
     $result = DB_query($sql);
     $items = array();
@@ -265,7 +265,7 @@ function plugin_getwhatsnew_forum()
         }
 
         $items[] = COM_createLink(
-            $displayTitle,
+            htmlspecialchars($displayTitle, ENT_QUOTES, COM_getCharset(), false),
             forum_buildForumPostURL($postId),
             $attributes
         ) . LB;
