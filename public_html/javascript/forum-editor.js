@@ -23,6 +23,7 @@
         }
         var renderUrl = editor.getAttribute('data-render-url');
         var savedRange = null;
+        var mediaPickerWindow = null;
         var quoteButton = toolbar ? toolbar.querySelector('[data-forum-command="quote"]') : null;
         if (quoteButton) {
             quoteButton.setAttribute('aria-pressed', 'false');
@@ -285,6 +286,22 @@
             });
 
             toolbar.addEventListener('click', function (event) {
+                var launcher = event.target.closest ? event.target.closest('[data-mg-picker-url]') : null;
+                if (launcher && transport && toolbar.contains(launcher)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    rememberSelection();
+                    mediaPickerWindow = window.open(launcher.getAttribute('data-mg-picker-url'),
+                        'mediagallery-picker', 'width=920,height=720,resizable=yes,scrollbars=yes');
+                    if (mediaPickerWindow) {
+                        mediaPickerWindow.focus();
+                    } else {
+                        window.alert(/^(fr)/i.test(document.documentElement.lang || '') ?
+                            'Autorisez les fenêtres contextuelles pour ajouter un média.' :
+                            'Allow pop-ups to add media.');
+                    }
+                    return;
+                }
                 var button = closestButton(event.target);
                 if (!button) {
                     return;
@@ -295,6 +312,20 @@
         }
 
         if (transport) {
+            // Handle the native picker reply even if MediaGallery's parent-page
+            // asset has not loaded. Stop its generic listener from inserting twice.
+            window.addEventListener('message', function (event) {
+                var data = event.data;
+                if (!mediaPickerWindow || event.source !== mediaPickerWindow ||
+                    event.origin !== window.location.origin || !data ||
+                    data.source !== 'mediagallery' || data.action !== 'insert' ||
+                    (data.target !== '#forum-media-transport' && data.target !== 'textarea[name="forum_media_transport"]') ||
+                    typeof data.value !== 'string') {
+                    return;
+                }
+                event.stopImmediatePropagation();
+                renderAutotag(data.value);
+            }, true);
             transport.addEventListener('input', function () {
                 var token = transport.value;
                 if (!token) {
