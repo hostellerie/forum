@@ -91,7 +91,7 @@
 (# Menu Links #}
 
 <!-- BEGIN topicmenu_link -->
-<div class="uk-button-dropdown uk-text-left" data-uk-dropdown="{mode:'click'}">
+<div class="uk-button-dropdown uk-text-left" data-uk-dropdown="{mode:'click',pos:'bottom-right'}">
 	<button class="uk-button"><i class="uk-icon-cog"></i> <i class="uk-icon-caret-down"></i></button>
 	<div style="" class="uk-dropdown">
 		<ul class="uk-nav uk-nav-dropdown">
@@ -105,7 +105,7 @@
 <!-- END topicmenu_link -->
 
 <!-- BEGIN forummenu_link -->
-<div class="uk-button-dropdown uk-text-left" data-uk-dropdown="{mode:'click'}">
+<div class="uk-button-dropdown uk-text-left" data-uk-dropdown="{mode:'click',pos:'bottom-right'}">
 	<button class="uk-button"><i class="uk-icon-cog"></i> <i class="uk-icon-caret-down"></i></button>
 	<div style="" class="uk-dropdown">
 		<ul class="uk-nav uk-nav-dropdown">
@@ -116,7 +116,7 @@
 <!-- END forummenu_link -->
 
 <!-- BEGIN categorymenu_link -->
-<div class="uk-button-dropdown uk-text-left" data-uk-dropdown="{mode:'click'}">
+<div class="uk-button-dropdown uk-text-left" data-uk-dropdown="{mode:'click',pos:'bottom-right'}">
 	<button class="uk-button"><i class="uk-icon-cog"></i> <i class="uk-icon-caret-down"></i></button>
 	<div style="" class="uk-dropdown">
 		<ul class="uk-nav uk-nav-dropdown">

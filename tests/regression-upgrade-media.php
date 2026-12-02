@@ -138,3 +138,13 @@ foreach (array('default', 'denim', 'denim_three') as $theme) {
         strpos($template, 'name="xnotifyonce"') < $end &&
         strpos($template, 'name="xshowiframe"') > $end, $theme . ' notification preferences hidden independently');
 }
+
+// Right-aligned menu buttons must open toward the content, not outside it.
+foreach (array('denim' => "pos:'bottom-right'", 'denim_three' => 'pos: bottom-right') as $theme => $position) {
+    $template = file_get_contents($root . '/templates/' . $theme . '/forum_links.thtml');
+    foreach (array('topicmenu_link', 'forummenu_link', 'categorymenu_link') as $menu) {
+        $start = strpos($template, '<!-- BEGIN ' . $menu . ' -->');
+        $end = strpos($template, '<!-- END ' . $menu . ' -->', $start);
+        check($start !== false && $end !== false && strpos(substr($template, $start, $end - $start), $position) !== false, $theme . ' ' . $menu . ' opens right-aligned');
+    }
+}
