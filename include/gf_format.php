@@ -548,7 +548,7 @@ function gf_formatTextBlock($str,$postmode='html',$mode='') {
                       'inline', array ('listitem', 'block', 'inline', 'link'), array ());
     $bbcode->addCode ('p', 'simple_replace', null, array ('start_tag' => '<p>', 'end_tag' => '</p>'),
                       'inline', array ('listitem', 'block', 'inline', 'link'), array ());
-    $bbcode->addCode ('br', 'simple_replace', null, array ('start_tag' => '<br' . XHTML . '>', 'end_tag' => ''),
+    $bbcode->addCode ('br', 'simple_replace_single', null, array ('start_tag' => '<br' . XHTML . '>', 'end_tag' => ''),
                       'inline', array ('listitem', 'block', 'inline', 'link'), array ());
     $bbcode->addCode ('s', 'simple_replace', null, array ('start_tag' => '<del>', 'end_tag' => '</del>'),
                       'inline', array ('listitem', 'block', 'inline', 'link'), array ());
@@ -575,6 +575,7 @@ function gf_formatTextBlock($str,$postmode='html',$mode='') {
                           'code', array ('listitem', 'block', 'inline', 'link'), array ());
     }              
     $bbcode->setCodeFlag ('quote', 'paragraph_type', BBCODE_PARAGRAPH_ALLOW_INSIDE);
+    $bbcode->setCodeFlag ('br', 'closetag', BBCODE_CLOSETAG_FORBIDDEN);
     $bbcode->setCodeFlag ('*', 'closetag', BBCODE_CLOSETAG_OPTIONAL);
     $bbcode->setCodeFlag ('*', 'paragraphs', true);
     $bbcode->setCodeFlag ('list', 'opentag.before.newline', BBCODE_NEWLINE_DROP);
@@ -597,7 +598,7 @@ function gf_formatTextBlock($str,$postmode='html',$mode='') {
     $markers = [];
     $markerIndex = 0;
     $simpleTags = [
-		'[p]', '[/p]',
+		'[p]', '[/p]', '[br]',
         '[b]', '[/b]',
         '[i]', '[/i]',
         '[u]', '[/u]',
