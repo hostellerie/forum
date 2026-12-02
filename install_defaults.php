@@ -449,7 +449,7 @@ function forum_update_ConfValues_2_9_0()
 
 function forum_update_ConfValues_2_9_4()
 {
-	global $_CONF, $_FORUM_DEFAULT;
+	global $_CONF, $_FORUM_DEFAULT, $_TABLES;
 	
     require_once $_CONF['path_system'] . 'classes/config.class.php';
 	
@@ -464,11 +464,15 @@ function forum_update_ConfValues_2_9_4()
     // Add Likes System config value
     $o = 59;
     $t = 0;    
-    $c->add('likes_forum',           $_FORUM_DEFAULT['likes_forum'],           'select',   0, 0, 41,   $o, true, $n, $t);
+    if (!DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('likes_forum', $n))) {
+        $c->add('likes_forum',           $_FORUM_DEFAULT['likes_forum'],           'select',   0, 0, 41,   $o, true, $n, $t);
+    }
     // Add reCAPTCHA plugin v1.2.1+ support
     $o = 60;
     $t = 0;    
-    $c->add('recaptcha',             $_FORUM_DEFAULT['recaptcha'],             'select',   0, 0, 16,   $o++, true, $n, $t);
+    if (!DB_count($_TABLES['conf_values'], array('name', 'group_name'), array('recaptcha', $n))) {
+        $c->add('recaptcha',             $_FORUM_DEFAULT['recaptcha'],             'select',   0, 0, 16,   $o++, true, $n, $t);
+    }
     
 	return true;	
 }

@@ -156,22 +156,32 @@ function gf_cleanforum($id = 0) {
 	// *************************************
 	// Find orphan replies that do not have a parent topic that exists.
 	// This could happen prior to Forum v2.9.4 where Forum Posts Admin list allowed deleting of parent topic, and the replies of these parent topics where not also deleted (there should not be a lot of these).
-	$sql = "SELECT MIN(id), pid FROM {$_TABLES['forum_topic']} ft1 
-			WHERE pid != 0 $forumSQL 
-			AND NOT EXISTS (SELECT id from {$_TABLES['forum_topic']} ft2 WHERE ft2.id = ft1.pid) 
-			GROUP BY pid";
+    $sql = "SELECT MIN(id) AS id, pid, forum FROM {$_TABLES['forum_topic']} ft1
+            WHERE pid != 0 $forumSQL
+            AND NOT EXISTS (SELECT id FROM {$_TABLES['forum_topic']} ft2 WHERE ft2.id = ft1.pid)
+            GROUP BY pid, forum
+            ORDER BY pid, forum";
     $result = DB_query($sql);
-    $numRows = DB_numRows($result);
-    if ($numRows > 0) {
-        while($A = DB_fetchArray($result)) {
-            $orphanTopicRowCount++;
-			// Now update old pid with new min forum post id
-			DB_query("UPDATE {$_TABLES['forum_topic']} SET pid = {$A['id']} WHERE pid = {$A['pid']}");
-			// Now update min forum post id and give pid of 0
-			DB_query("UPDATE {$_TABLES['forum_topic']} SET pid = 0 WHERE id = {$A['id']}");
-		}
-	}
-	
+    while ($A = DB_fetchArray($result)) {
+        $newParent = (int) $A['id'];
+        $oldParent = (int) $A['pid'];
+        $forumId = (int) $A['forum'];
+        if ($newParent <= 0 || $oldParent <= 0) {
+            // Never generate an empty or invalid parent assignment.
+            continue;
+        }
+
+        // Promote the oldest surviving reply and reattach its siblings in one
+        // statement. This also avoids an intermediate self-parent on MyISAM
+        // tables if the cleanup is interrupted and must be retried.
+        // Keep repairs within the same forum, including scoped maintenance.
+        DB_query("UPDATE {$_TABLES['forum_topic']}
+                  SET pid = CASE WHEN id = $newParent THEN 0 ELSE $newParent END
+                  WHERE pid = $oldParent AND forum = $forumId");
+        $orphanTopicRowCount++;
+        gf_updateLastPost($forumId, $newParent);
+    }
+
 	// ***********************
 	// Clean forum_moderators table
 	// If user doesn't exist anymore then delete

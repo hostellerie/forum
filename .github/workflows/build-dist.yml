@@ -28,13 +28,15 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
-          extensions: dom
+          extensions: dom, pdo_sqlite
       - name: Lint PHP source
         run: |
           set -euo pipefail
           find . -type f \( -name '*.php' -o -name '*.inc' \) -print0 | xargs -0 -n1 php -l
       - name: Run upgrade and media regression tests
-        run: php tests/regression-upgrade-media.php
+        run: |
+          php tests/regression-upgrade-media.php
+          php tests/regression-upgrade-orphans.php
   build-dist:
     needs: php-lint
     runs-on: ubuntu-latest
