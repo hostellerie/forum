@@ -1,7 +1,7 @@
 {# begin {templatelocation} #}
 <form class="forum-compact-search" action="{site_url}/forum/index.php" method="post" name="searchbox" onsubmit="return (this.query.value != '');">
     <input type="text" name="query" placeholder="{search}" aria-label="{search}" value=""{xhtml}>
-    <button class="button" type="submit" name="btnsubmit" aria-label="{search}">{search}</button>
+    <button class="button forum-search-button" type="submit" name="btnsubmit" aria-label="{search}" title="{search}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M16 16l5 5"></path></svg></button>
     <input type="hidden" name="op" value="search"{xhtml}>
     {!if forum}<input type="hidden" name="forum" value="{forum}"{xhtml}>{!endif}
 </form>

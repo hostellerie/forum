@@ -1,6 +1,6 @@
 {# begin {templatelocation} #}
 
-<div class="uk-margin-large-top">
+<div class="forum-topic-breadcrumb">
     <ul class="uk-breadcrumb">
         <li><span uk-icon="icon: folder"></span></li>
         <li><a href="{site_url}/forum/index.php">{forum_home}</a></li>
@@ -17,7 +17,7 @@
 </div>
 #}
 
-<h2>
+<h2 class="forum-topic-title">
 	<span uk-icon="icon: comments"></span> <a href="viewtopic.php?showtopic={topic_id}">
 		<span>{subject}</span>
 	</a>
@@ -27,7 +27,7 @@
 <div class="uk-text-small">{lang_geeklog_topic} {geeklog_topic}</div>
 {!endif} 
 
-<div class="uk-margin-bottom uk-text-right">
+<div class="forum-section-actions forum-topic-actions">
 	{topicmenu_link}
 	{newtopic_link}
 	{replytopic_link}

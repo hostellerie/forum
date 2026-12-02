@@ -83,7 +83,8 @@ function gf_createHTMLDocument(&$content = '', $subject = '', $noIndex = 0, $can
         $information['rightblock'] = true;
     }
 
-    return COM_createHTMLDocument($content, $information);
+    forum_registerLayoutAssets();
+    return COM_createHTMLDocument('<div class="forum-layout">' . $content . '</div>', $information);
 }
 
 function convertlinebreaks ($text) {

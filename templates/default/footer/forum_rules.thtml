@@ -1,19 +1,8 @@
-<!-- start forum_rules.thtml -->
-<table width="100%" cellpadding="0" cellspacing="2" border="0" class="alignright pluginSubTitle">
-    <tr>
-            <td>
-                    {anonymous_msg}&nbsp;{anon_perm_image}
-            </td>
-    </tr>
-    <tr>
-            <td>
-                    {postingperm_msg}&nbsp;{post_perm_image}
-            </td>
-    </tr>
-    <tr>
-            <td>
-                    {censor_msg}&nbsp;{censor_perm_image}
-            </td>
-    </tr>
-</table>
-<!-- end forum_rules.thtml -->
+{# begin {templatelocation} #}
+<ul class="forum-rules">
+    {!if anonymous_msg}<li>{anon_perm_image} {anonymous_msg}</li>{!endif}
+    {!if postingperm_msg}<li>{post_perm_image} {postingperm_msg}</li>{!endif}
+    {!if html_msg}<li>{html_perm_image} {html_msg}</li>{!endif}
+    {!if censor_msg}<li>{censor_perm_image} {censor_msg}</li>{!endif}
+</ul>
+{# end {templatelocation} #}

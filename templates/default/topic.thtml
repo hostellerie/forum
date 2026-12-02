@@ -9,7 +9,7 @@
             </div>
             <div class="forum-post-meta">
                 <div class="forum-post-date">{posted_date}{preview_topic_subject} {read_msg} {topiclocked_icon}</div>
-                <div class="forum-post-moderation">{mod_functions}</div>
+                {!if mod_functions}<details class="forum-post-moderation"><summary aria-label="{$LANG_GF95[moderate]}" title="{$LANG_GF95[moderate]}"><span aria-hidden="true">&#9881;</span></summary>{mod_functions}</details>{!endif}
             </div>
         </div>
     </td>
@@ -68,7 +68,7 @@
 <!-- END block_user_name -->
 
 <!-- BEGIN block_user_information -->
-<div class="forum-post-avatar">{!if avatar}{avatar}{!else}<img src="{site_url}/forum/image_set/avatar.png" alt="" class="userphoto"{xhtml}>{!endif}</div>
+<div class="forum-post-avatar">{!if avatar}{avatar}{!else}<img src="{site_url}/forum/image_set/avatar.png" width="48" height="48" alt="" class="userphoto"{xhtml}>{!endif}</div>
 <div class="forum-post-author-copy">
     <strong>{user_name}</strong>
     <div class="forum-post-author-meta">{member_badge} {user_status} {mood_icon}</div>
@@ -84,7 +84,7 @@
 <!-- END block_anon_user_name -->
 
 <!-- BEGIN block_anon_user_information -->
-<div class="forum-post-avatar"><img src="{site_url}/forum/image_set/avatar.png" alt="" class="userphoto"{xhtml}></div>
+<div class="forum-post-avatar"><img src="{site_url}/forum/image_set/avatar.png" width="48" height="48" alt="" class="userphoto"{xhtml}></div>
 <div class="forum-post-author-copy"><strong>{user_name}</strong><div class="forum-post-author-meta">{mood_icon} {ip_address}</div></div>
 <!-- END block_anon_user_information -->
 

@@ -1,5 +1,3 @@
 {# begin {templatelocation} #}
-
-<div class="uk-text-small uk-text-center uk-text-muted">{message}</div>
-
+<div class="forum-footer-time">{message}</div>
 {# end {templatelocation} #}

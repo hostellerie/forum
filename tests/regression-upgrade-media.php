@@ -178,3 +178,17 @@ check(!forum_postHasContent('[b]abc[/b]', 'text', 5), 'Formatting does not count
 check(forum_postHasContent('[b]hello[/b]', 'text', 5), 'Visible text satisfies minimum length');
 check(forum_postHasContent('<img src="https://example.org/photo.jpg">', 'html', 5), 'Image-only content is allowed');
 check(!forum_postHasContent('', 'html', 0), 'Blank content rejected even with zero minimum');
+
+// Responsive layout is shared independently of theme overrides and CSS caching.
+$layout = file_get_contents($root . '/public_html/forum-layout.css');
+check(strpos($layout, 'container-type: inline-size') !== false && strpos($layout, '@container forum (max-width: 680px)') !== false, 'Forum responds to content width instead of viewport width');
+check(strpos($layout, 'max-width: 48px !important') !== false, 'Avatar remains compact even when theme sets image width');
+$format = file_get_contents($root . '/include/gf_format.php');
+check(strpos($format, 'forum_registerLayoutAssets();') !== false && strpos($format, 'class="forum-layout"') !== false, 'Public Forum pages register shared layout CSS and wrapper');
+foreach (array('default', 'denim', 'denim_three') as $theme) {
+    $navbar = file_get_contents($root . '/templates/' . $theme . '/navbar.thtml');
+    $search = file_get_contents($root . '/templates/' . $theme . '/forum_search.thtml');
+    $post = file_get_contents($root . '/templates/' . $theme . '/topic.thtml');
+    check(strpos($navbar, 'forum-toolbar') !== false && strpos($search, 'aria-label="{search}"') !== false && strpos($search, '<svg') !== false, $theme . ' accessible icon-only search and flexible toolbar');
+    check(strpos($post, 'width="48" height="48"') !== false && strpos($post, '<details class="forum-post-moderation">') !== false, $theme . ' bounded fallback avatar and compact moderation');
+}

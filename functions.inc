@@ -2076,26 +2076,33 @@ function forum_stripBBCode($text_to_search) {
 * @return   string
 *
 */
+function forum_registerLayoutAssets()
+{
+    global $_CONF, $_SCRIPTS;
+    if (!is_object($_SCRIPTS)) {
+        return;
+    }
+    $file = $_CONF['path_html'] . 'forum/forum-layout.css';
+    $url = $_CONF['site_url'] . '/forum/forum-layout.css';
+    if (is_file($file)) {
+        $url .= '?v=' . filemtime($file);
+    }
+    $_SCRIPTS->setCSSFile('forum_layout', $url);
+}
+
 function plugin_getheadercode_forum()
 {
     global $_SCRIPTS, $_CONF, $_PLUGINS, $FORUM_CSS;
 
-	// Figure out web path is forum then assume loading a forum file so need css (also consider forum admin pages)
-	// Easier to do than setting $FORUM_CSS on all forum pages
-	$currentDirectory = strtolower(ltrim(ltrim(dirname($_SERVER['REQUEST_URI']), '\\'), '/'));	
-
-	// Only set if on forum page or of forum block is set. No autotags need css style so no worries there
-	if ($FORUM_CSS || ($currentDirectory == 'forum' || $currentDirectory == 'admin/plugins/forum')) {
-		$_SCRIPTS->setCSSFile('forum', CTL_plugin_themeFindFile('forum', 'css', 'forum.css'));
-
-		// Look for forum templates functions.php for current theme. If exist add in its required javascript and css
-		CTL_plugin_setTemplatesFunctions("forum");
-	}
-
     $requestPath = parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH);
     $requestPath = is_string($requestPath) ? strtolower(trim($requestPath, '/')) : '';
+    $isForumPage = preg_match('~(?:^|/)forum(?:/|$)~', $requestPath);
+    if ($FORUM_CSS || $isForumPage) {
+        $_SCRIPTS->setCSSFile('forum', CTL_plugin_themeFindFile('forum', 'css', 'forum.css'));
+        CTL_plugin_setTemplatesFunctions('forum');
+        forum_registerLayoutAssets();
+    }
 
-    // Match installations at the root and in a subdirectory.
     if (preg_match('~(?:^|/)forum/createtopic\.php$~', $requestPath)) {
         forum_registerPostingAssets();
     }

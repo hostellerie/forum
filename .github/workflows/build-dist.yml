@@ -39,8 +39,14 @@ jobs:
           php tests/regression-upgrade-orphans.php
           php tests/regression-read-state.php
           php tests/regression-forum-config.php
+  responsive-layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check responsive Forum layout in headless Chrome
+        run: python3 tests/regression-responsive.py
   build-dist:
-    needs: php-lint
+    needs: [php-lint, responsive-layout]
     runs-on: ubuntu-latest
 
     steps:

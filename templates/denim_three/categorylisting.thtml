@@ -1,53 +1,30 @@
 {# begin {templatelocation} #}
 
-<div class="uk-margin-large">
-
-	<div class="uk-card uk-margin-bottom">
-    
-	  	<div class="uk-float-left">
-            <ul class="uk-breadcrumb uk-margin-small">
+<section class="forum-listing">
+    <ul class="uk-breadcrumb uk-margin-small">
                 <li><span uk-icon="icon: folder"></span></li>
                 <li><a href="{site_url}/forum/index.php">{forum_home}</a></li>
                 <li><a href="{site_url}/forum/index.php?category={category_id}">{cat_name}</a></li>
             </ul>
-	    </div>
-		
-	  	{#
-	  	<div class="uk-float-left uk-text-large">
-			<span uk-icon="icon: folder"></span> <a href="{site_url}/forum/index.php?category={category_id}">
-				<span>{cat_name}</span>
-			</a>
-	    </div>
-	    #}
-        <h2 class="clearboth">{cat_name_category}</h2>
-        
-        {!if geeklog_topic}
-        <div class="uk-text-small">{lang_geeklog_topic} {geeklog_topic}</div>
-        {!endif}         
+    <div class="forum-section-heading">
+        <h2>{cat_name}</h2>
+        <div class="forum-section-actions">{categorymenu_link}</div>
+    </div>
+    {!if geeklog_topic}<div class="forum-section-topic">{lang_geeklog_topic} {geeklog_topic}</div>{!endif}
 
-	  	<div class="uk-float-right uk-text-right">
-			{categorymenu_link}
-			{# Buttons instead of Menu - Remove comments to enable (plus remove categorymenu_link template variable) and change related links in forum_links.html #}
-			{#
-			{newposts_link}
-			{markread_link}
-			#}
-	    </div>
-	</div>
-
-	<table class="uk-table uk-table-hover uk-table-striped glforum-table">
+	<table class="uk-table uk-table-hover uk-table-striped glforum-table forum-responsive-table">
 		<thead>
 			<tr>
-				<th class="uk-width-1-2@l uk-width-1-3@m uk-width-1-2">
+				<th>
 					{cat_desc}
 				</th>
-				<th class="uk-width-1-6@l uk-width-1-6@m uk-text-center uk-visible@m">
+				<th class="forum-stat">
 					{LANGGF01_TOPICS}
 				</th>
-				<th class="uk-width-1-6@l uk-width-1-6@m uk-text-center uk-visible@m">
+				<th class="forum-stat">
 					{LANGGF01_POSTS}
 				</th>
-				<th class="uk-width-1-6@l uk-width-1-3@m uk-width-1-2 uk-text-center">
+				<th class="forum-lastpost">
 					{LANGGF01_LASTPOST}
 				</th>
 			</tr>
@@ -57,28 +34,27 @@
 		</tbody>
 	</table>
 
-</div>
+</section>
 
 <!-- BEGIN forum_record -->
 <tr>
 	<td>
 		<div class="glforum-record" onmouseover="this.style.cursor='pointer';" onclick="window.location.href='index.php?forum={forum_id}';">
-			<div class="glforum-category-name">
-			    <div class="glforum-folderimg">{folderimg}</div>
+			<div class="glforum-folderimg">{folderimg}</div>
                 <div class="glforum-category-name">
                     <a href="index.php?forum={forum_id}">{forum_name}</a>{!if forumlocked_icon}&nbsp;{forumlocked_icon}{!endif}
                     {!if forum_desc}<div class="glforum-category-desc">{forum_desc}</div>{!endif}
+                <div class="forum-inline-stats">{LANGGF01_TOPICS}: {topics} · {LANGGF01_POSTS}: {posts}</div>
                 </div>
-			</div>
 		</div>
 	</td>
-	<td class="uk-text-center uk-visible@m">
+	<td class="forum-stat uk-text-center">
 		{topics}
 	</td>
-	<td class="uk-text-center uk-visible@m">
+	<td class="forum-stat uk-text-center">
 		{posts}
 	</td>
-	<td>
+	<td class="forum-lastpost">
 		<div class="glforum-lastpost">
 			{!if lastpostURL}<div><a href="{lastpostURL}">{lastpostmsgTopic}</a></div>{!endif}
 			<div>{lastpostmsgDate}</div>
