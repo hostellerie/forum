@@ -44,3 +44,5 @@ https://github.com/Geeklog-Plugins/forum/releases
 
 To request a feature or report an issue see: 
 https://github.com/Geeklog-Plugins/forum/issues
+
+* [Persistent configuration and migration instructions](docs/configuration-2.9.6.md).

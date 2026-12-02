@@ -37,6 +37,7 @@ function plugin_autoinstall_forum($name) {
     return array('info' => array('pi_gl_version' => '2.2.2', 'pi_homepage' => 'https://github.com/Geeklog-Plugins/forum'));
 }
 function COM_errorLog($message, $type) {}
+function upgrade_296() { return $GLOBALS['migrationFailure'] ? 1 : 0; }
 function upgrade_295() { return $GLOBALS['migrationFailure'] ? 1 : 0; }
 
 check(plugin_upgrade_forum() === true && $installed === '2.9.6', '2.9.5 upgrade returns strict true');

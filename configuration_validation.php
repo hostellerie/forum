@@ -101,4 +101,17 @@ $_CONF_VALIDATE['forum']['level3name']            = array('rule' => 'string');
 $_CONF_VALIDATE['forum']['level4name']            = array('rule' => 'string');
 $_CONF_VALIDATE['forum']['level5name']            = array('rule' => 'string');
 
+// Former file-only settings now editable in the Configuration UI.
+foreach (array('pre2.5_mode', 'silent_edit_default', 'allow_img_bbcode', 'show_moderators',
+               'autoimagetype', 'show_whatsnew', 'show_memberslist_anonymous',
+               'show_anonymous_posts', 'notify_once', 'sort_order_asc', 'use_glmenu', 'profile') as $key) {
+    $_CONF_VALIDATE['forum'][$key] = array('rule' => 'boolean');
+}
+foreach (array('contentinfo_numchars', 'linkinfo_width', 'show_last_post_count', 'popular_limit',
+               'show_popular_perpage', 'show_search_perpage', 'show_newposts_perpage',
+               'whatsnew_interval', 'show_members_perpage', 'blocks_showtopic_repeat_after_num_posts') as $key) {
+    $_CONF_VALIDATE['forum'][$key] = array('rule' => 'numeric');
+}
+$_CONF_VALIDATE['forum']['blocks_showtopic_repeat_after_num_posts'] = array('rule' => array('range', 1, 2147483647));
+
 ?>

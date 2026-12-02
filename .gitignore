@@ -1,0 +1,3 @@
+
+# Local private configuration import (never commit).
+/config.local.php

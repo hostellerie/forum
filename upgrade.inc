@@ -256,4 +256,10 @@ function upgrade_295() {
     return 0;
 }
 
+function upgrade_296()
+{
+    require_once __DIR__ . '/include/forum_config.php';
+    return forum_config_register() ? 0 : 95;
+}
+
 ?>

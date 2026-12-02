@@ -241,7 +241,8 @@ function plugin_initconfig_forum()
         $c->add('menublock_order',       $_FORUM_DEFAULT['menublock_order'],       'text',     0, 7, 0,    $o++, true, $n, $t);
     }
 
-    return true;
+    require_once __DIR__ . '/include/forum_config.php';
+    return forum_config_register();
 }
 
 function forum_update_ConfValues_2_7_4()

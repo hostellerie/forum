@@ -6,7 +6,7 @@ block through the `plugin_whatsnewsupported_forum` and
 
 ## Configuration
 
-Two settings in `config.php` control this integration:
+Two settings in Geeklog Configuration → Forum → Advanced settings control this integration:
 
 - `show_whatsnew`: set to `false` to disable Forum entries (default: `true`).
 - `whatsnew_interval`: activity window in seconds (default: `2419200`, four weeks).

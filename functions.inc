@@ -1094,6 +1094,11 @@ function plugin_upgrade_forum() {
                 break;
 				
 
+            case "2.9.5":
+                if (upgrade_296() != 0) return 95;
+                $current_version = "2.9.6";
+                break;
+
             default:
                 $done = true;
                 break;
