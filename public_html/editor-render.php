@@ -12,7 +12,7 @@ header('Content-Type: application/json; charset=UTF-8');
 $token = isset($_POST['token']) ? trim(COM_stripslashes($_POST['token'])) : '';
 
 if ($token === '' || strlen($token) > 2048
-    || !preg_match('/^\[[A-Za-z][A-Za-z0-9_-]*:[^\]]+\]$/', $token)
+    || !preg_match('/^(?:\[[A-Za-z][A-Za-z0-9_-]*:[^\]]+\]\s*)+$/D', $token)
 ) {
     echo json_encode(array('html' => ''));
     exit;

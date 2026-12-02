@@ -1022,14 +1022,14 @@ function plugin_upgrade_forum() {
         switch ($current_version) {
             case "2.3" :
             case "2.3.2" :
-                if (upgrade_232() != 0) break 2;
+                if (upgrade_232() != 0) return 95;
 
                 $current_version = "2.5RC1";
 
                 break;
 
             case "2.5RC1" :
-                if (upgrade_25() != 0) break 2;
+                if (upgrade_25() != 0) return 95;
 
                 $current_version = "2.6";
 
@@ -1046,21 +1046,21 @@ function plugin_upgrade_forum() {
             case "2.7.4" :
             case "2.7.4.JPr1" :
             case "2.7.5.JPr1" :
-                if (upgrade_274() != 0) break 2;
+                if (upgrade_274() != 0) return 95;
 
                 $current_version = "2.8.0";
 
                 break;
 
             case "2.8.0" :
-                if (upgrade_280() != 0) break 2;
+                if (upgrade_280() != 0) return 95;
 
                 $current_version = "2.9.0";
 
                 break;
 
             case "2.9.0" :
-                if (upgrade_290() != 0) break 2;
+                if (upgrade_290() != 0) return 95;
 
                 $current_version = "2.9.1";
 
@@ -1073,21 +1073,21 @@ function plugin_upgrade_forum() {
                 break;
 
             case "2.9.2" :
-                if (upgrade_293() != 0) break 2;
+                if (upgrade_293() != 0) return 95;
 
                 $current_version = "2.9.3";
 
                 break;
 
             case "2.9.3" :
-				if (upgrade_294() != 0) break 2;
+				if (upgrade_294() != 0) return 95;
 
                 $current_version = "2.9.4";
 
                 break;
 
             case "2.9.4" :
-				if (upgrade_295() != 0) break 2;
+				if (upgrade_295() != 0) return 95;
 			
                 $current_version = "2.9.5";
 
@@ -1103,14 +1103,14 @@ function plugin_upgrade_forum() {
     // update plugin version number and other info
     DB_query("UPDATE {$_TABLES['plugins']} SET pi_version = '$code_version', pi_gl_version = '{$inst_parms['info']['pi_gl_version']}', pi_homepage = '{$inst_parms['info']['pi_homepage']}' WHERE pi_name = 'forum'");
 
-    COM_errorLog( "Updated forum plugin from v$installed_version to v$code_version", 1 );
-
-    // Check if update completed and return a message number to be shown
-    if (DB_getItem($_TABLES['plugins'],'pi_version',"pi_name = 'forum'") == $code_version) {
-        return 1;
-    } else {
-        return 5;
+    // Geeklog expects a strict boolean true for a successful upgrade.
+    // A numeric return is a system/plugin message ID, not a boolean.
+    if (DB_error() || DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'forum'") != $code_version) {
+        return 95;
     }
+
+    COM_errorLog("Updated forum plugin from v$installed_version to v$code_version", 1);
+    return true;
 }
 
 /**

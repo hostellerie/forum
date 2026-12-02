@@ -496,6 +496,19 @@ function forum_editor_htmlToHtml($html)
         return $html;
     }
 
+    // Restore embeds before paragraphs are serialized into BBCode markers.
+    $autotags = array();
+    $xpath = new DOMXPath($doc);
+    $nodes = $xpath->query('.//*[@data-forum-autotag]', $root);
+
+    for ($i = $nodes->length - 1; $i >= 0; $i--) {
+        $node = $nodes->item($i);
+        $marker = '___FORUM_EDITOR_RESTORE_' . $i . '___';
+        $autotags[$marker] = $node->getAttribute('data-forum-autotag');
+        $node->parentNode->replaceChild($doc->createTextNode($marker), $node);
+    }
+
+
     forum_editor_normalizeVisualBlocks($doc, $root);
     forum_editor_wrapTopLevelParagraphs($doc, $root);
     forum_editor_restoreSmilies($doc, $root);
@@ -518,28 +531,16 @@ function forum_editor_htmlToHtml($html)
         $node->parentNode->replaceChild($doc->createTextNode($marker), $node);
     }
 
-    $autotags = array();
-    $xpath = new DOMXPath($doc);
-    $nodes = $xpath->query('//*[@data-forum-autotag]');
-
-    for ($i = $nodes->length - 1; $i >= 0; $i--) {
-        $node = $nodes->item($i);
-        $marker = '___FORUM_EDITOR_RESTORE_' . $i . '___';
-        $autotags[$marker] = $node->getAttribute('data-forum-autotag');
-        $node->parentNode->replaceChild($doc->createTextNode($marker), $node);
-    }
-
-
     $output = '';
     foreach ($root->childNodes as $child) {
         $output .= $doc->saveHTML($child);
     }
 
-    if (!empty($autotags)) {
-        $output = strtr($output, $autotags);
-    }
     if (!empty($paragraphMarkers)) {
         $output = strtr($output, $paragraphMarkers);
+    }
+    if (!empty($autotags)) {
+        $output = strtr($output, $autotags);
     }
 
     return trim($output);
